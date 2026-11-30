@@ -8,6 +8,7 @@ import { Lobby } from "./components/Lobby";
 import { Table } from "./components/Table";
 import { BuraTable } from "./components/BuraTable";
 import { PokerTable } from "./components/PokerTable";
+import { SoundpadContext, SoundpadNote, useSoundpad } from "./components/Soundpad";
 import { Lang, LangContext, makeT, useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import { useVoice } from "./voice";
@@ -257,6 +258,7 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
   const { t } = useI18n();
   const { room, status, error, clearError, send, clockOffset, subscribe } = useRoom(code, name, onAuthError);
   const voice = useVoice(room, send, subscribe);
+  const soundpad = useSoundpad(send, subscribe, room?.peer);
 
   useEffect(() => {
     if (room && autostart.current && room.status === "lobby" && room.isHost) {
@@ -282,8 +284,9 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
   if (!room) return <main className="center-screen"><div className="spinner" />{t("connecting")}</main>;
 
   return (
-    <>
+    <SoundpadContext.Provider value={soundpad}>
       {status !== "open" && <div className="conn-banner">{t("reconnecting")}</div>}
+      <SoundpadNote />
       {error && <div className="toast" role="alert">{error}</div>}
       {room.status === "lobby" ? (
         <Lobby room={room} send={send} leave={leave} voice={voice} />
@@ -294,6 +297,6 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
       ) : (
         <Table room={room} send={send} leave={leave} clockOffset={clockOffset.current} openMatch={openMatch} voice={voice} />
       )}
-    </>
+    </SoundpadContext.Provider>
   );
 }

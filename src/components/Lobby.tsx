@@ -4,6 +4,7 @@ import type { RoomView } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
 import { ChatBody, VoiceControl } from "./Chat";
+import { SoundpadButtons } from "./Soundpad";
 import { pts } from "../points";
 import { GAMES, gameLabel } from "./Home";
 
@@ -220,6 +221,10 @@ export function Lobby({ room, send, leave, voice }: Props) {
       <section className="panel">
         <h3>💬 {t("chat")}</h3>
         <VoiceControl voice={voice} people={room.people} />
+        <div className="soundpad-lobby">
+          <span className="soundpad-title">📢 {t("soundpad")}</span>
+          <SoundpadButtons inline />
+        </div>
         <ChatBody room={room} send={send} voice={voice} />
       </section>
     </main>
