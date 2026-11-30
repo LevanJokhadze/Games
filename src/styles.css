@@ -3497,3 +3497,145 @@ select {
   padding: 10px 2px;
   font-size: 0.84rem;
 }
+
+/* ---------- Soundpad ---------- */
+.soundpad-anchor {
+  position: relative;
+  flex: none;
+}
+.icon-btn.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.soundpad-pop {
+  position: fixed;
+  right: calc(var(--safe-right) + 8px);
+  z-index: 65;
+  width: min(240px, calc(100vw - 16px - var(--safe-left) - var(--safe-right)));
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  animation: pop-up 0.15s ease-out;
+}
+.soundpad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.soundpad-grid.inline {
+  display: flex;
+  flex-wrap: wrap;
+}
+.soundpad-grid.inline .sfx-btn {
+  flex: 1 1 auto;
+}
+.sfx-btn {
+  position: relative;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sfx-btn:not(:disabled):active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sfx-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.sfx-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Cooldown: a bar that empties over the remaining time. */
+.sfx-cool {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: sfx-cool linear forwards;
+}
+@keyframes sfx-cool {
+  to {
+    transform: scaleX(0);
+  }
+}
+.soundpad-hint {
+  margin: 8px 2px 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.soundpad-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+.soundpad-title {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.sfx-note {
+  position: fixed;
+  top: calc(var(--safe-top) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 64;
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(8, 20, 16, 0.92);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  pointer-events: none;
+  animation: pop 0.18s ease;
+}
+.sfx-note strong {
+  color: var(--accent);
+}
+/* Landscape phones: one row, so the pad stays short. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .soundpad-pop {
+    width: min(420px, calc(100vw - 16px - var(--safe-left) - var(--safe-right)));
+  }
+  .soundpad-pop .soundpad-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sfx-btn {
+    min-height: 44px;
+    padding: 6px;
+    font-size: 0.85rem;
+  }
+  .sfx-note {
+    top: calc(var(--safe-top) + 50px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundpad-pop,
+  .sfx-note {
+    animation: none;
+  }
+}
