@@ -218,7 +218,17 @@ export function useVoice(room: RoomView | null, send: (m: object) => void, subsc
     }, 300);
   }, [send]);
 
+  /**
+   * Optional gate on talking (Mafia: only the player whose turn it is). Returns false to keep
+   * the mic closed; the gate can then offer the player a way to talk (a foul).
+   */
+  const guard = useRef<(() => boolean) | null>(null);
+  const setGuard = useCallback((fn: (() => boolean) | null) => {
+    guard.current = fn;
+  }, []);
+
   const startTalk = useCallback(() => {
+    if (guard.current && !guard.current()) return;
     resumeAudio();
     const track = stream.current?.getAudioTracks()[0];
     if (!track) return;
@@ -320,7 +330,7 @@ export function useVoice(room: RoomView | null, send: (m: object) => void, subsc
   // Everyone in voice can hear us, directly or through the server, so each one shows as connected.
   const links: Record<string, LinkState> = {};
   if (joined) for (const id of voicePeers) links[id] = "connected";
-  return { joined, join, leave, talking, startTalk, stopTalk, speaking: all, error, links, rtcLinks };
+  return { joined, join, leave, talking, startTalk, stopTalk, setGuard, speaking: all, error, links, rtcLinks };
 }
 
 export type Voice = ReturnType<typeof useVoice>;

@@ -8,6 +8,7 @@ import { Lobby } from "./components/Lobby";
 import { Table } from "./components/Table";
 import { BuraTable } from "./components/BuraTable";
 import { PokerTable } from "./components/PokerTable";
+import { MafiaTable } from "./components/MafiaTable";
 import { SoundpadContext, SoundpadNote, useSoundpad } from "./components/Soundpad";
 import { Lang, LangContext, makeT, useI18n } from "./i18n";
 import { useTheme } from "./theme";
@@ -267,6 +268,21 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
     }
   }, [room, send, autostart]);
 
+  // Mafia rooms get their own dark red look (lobby and table).
+  const mafia = room?.config.game === "mafia";
+  useEffect(() => {
+    const el = document.documentElement;
+    if (!mafia) return;
+    el.dataset.game = "mafia";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const before = meta?.getAttribute("content") ?? null;
+    meta?.setAttribute("content", "#0a0506");
+    return () => {
+      delete el.dataset.game;
+      if (before) meta?.setAttribute("content", before);
+    };
+  }, [mafia]);
+
   useEffect(() => {
     if (!error) return;
     const id = setTimeout(clearError, 2500);
@@ -290,6 +306,8 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
       {error && <div className="toast" role="alert">{error}</div>}
       {room.status === "lobby" ? (
         <Lobby room={room} send={send} leave={leave} voice={voice} />
+      ) : room.game?.kind === "mafia" ? (
+        <MafiaTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "poker" ? (
         <PokerTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "bura" ? (
