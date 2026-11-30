@@ -32,7 +32,7 @@ export function Home({ me, setMe, onLogout, go, nav, theme, setTheme }: Props) {
   const [game, setGameState] = useState<GameKind>(() => {
     try {
       const g = localStorage.getItem("joker.game");
-      return g === "bura" || g === "poker" || g === "mafia" ? g : "joker";
+      return g === "bura" || g === "poker" || g === "backgammon" || g === "mafia" ? g : "joker";
     } catch {
       return "joker";
     }
@@ -102,12 +102,13 @@ export function Home({ me, setMe, onLogout, go, nav, theme, setTheme }: Props) {
         </div>
         {game === "bura" && <p className="hint left">{t("buraHint")}</p>}
         {game === "poker" && <p className="hint left">{t("pokerHint")}</p>}
+        {game === "backgammon" && <p className="hint left">{t("bgHint")}</p>}
         {game === "mafia" && <p className="hint left">{t("mafiaHint")}</p>}
         <button className="btn btn-primary btn-big" disabled={busy} onClick={() => create(true)}>
-          {game === "bura" ? t("playBura") : game === "poker" ? t("playPoker") : game === "mafia" ? t("playMafia") : t("playBots")}
+          {game === "bura" ? t("playBura") : game === "poker" ? t("playPoker") : game === "backgammon" ? t("playBackgammon") : game === "mafia" ? t("playMafia") : t("playBots")}
         </button>
         <button className="btn btn-big" disabled={busy} onClick={() => create(false)}>
-          {game === "bura" ? t("buraRoom") : game === "poker" ? t("pokerRoom") : game === "mafia" ? t("mafiaRoom") : t("createRoom")}
+          {game === "bura" ? t("buraRoom") : game === "poker" ? t("pokerRoom") : game === "backgammon" ? t("bgRoom") : game === "mafia" ? t("mafiaRoom") : t("createRoom")}
         </button>
         <form
           className="join-row"
@@ -214,8 +215,8 @@ function ProfileSheet({ me, setMe, onLogout, onClose }: { me: Profile; setMe: (p
   );
 }
 
-export const GAMES: GameKind[] = ["joker", "bura", "poker", "mafia"];
+export const GAMES: GameKind[] = ["joker", "bura", "poker", "backgammon", "mafia"];
 
 export function gameLabel(t: T, g: GameKind): string {
-  return g === "joker" ? `★ ${t("gameJoker")}` : g === "bura" ? `🂡 ${t("gameBura")}` : g === "poker" ? `♠ ${t("gamePoker")}` : `🎭 ${t("gameMafia")}`;
+  return g === "joker" ? `★ ${t("gameJoker")}` : g === "bura" ? `🂡 ${t("gameBura")}` : g === "poker" ? `♠ ${t("gamePoker")}` : g === "backgammon" ? `⚀ ${t("gameBackgammon")}` : `🎭 ${t("gameMafia")}`;
 }

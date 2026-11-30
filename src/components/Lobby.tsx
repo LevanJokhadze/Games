@@ -32,6 +32,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
   const game = room.config.game ?? "joker";
   const bura = game === "bura";
   const poker = game === "poker";
+  const bg = game === "backgammon";
   const mafia = game === "mafia";
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
 
@@ -144,8 +145,23 @@ export function Lobby({ room, send, leave, voice }: Props) {
           </div>
           {bura && <p className="hint left">{t("buraHint")}</p>}
           {poker && <p className="hint left">{t("pokerHint")}</p>}
+          {bg && <p className="hint left">{t("bgHint")}</p>}
           {mafia && <p className="hint left">{t("mafiaHint")}</p>}
         </div>
+        {bg && (
+          <label className="field">
+            <span>{t("bgMatchTo")}</span>
+            <select
+              value={room.config.matchTo ?? 5}
+              disabled={!room.isHost}
+              onChange={(e) => send({ t: "config", config: { matchTo: Number(e.target.value) } })}
+            >
+              {[1, 3, 5, 7, 11].map((n) => (
+                <option key={n} value={n}>{n === 1 ? t("bgPoint1") : t("bgPointsN", { n })}</option>
+              ))}
+            </select>
+          </label>
+        )}
         {mafia && (
           <label className="field">
             <span>{t("mPlayers")}</span>
@@ -190,7 +206,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
             </label>
           </>
         )}
-        {!bura && !poker && !mafia && (<>
+        {!bura && !poker && !bg && !mafia && (<>
         <div className="field">
           <span>{t("pairs")}</span>
           <div className="segmented" role="radiogroup" aria-label={t("pairs")}>
