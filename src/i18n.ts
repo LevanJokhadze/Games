@@ -240,6 +240,24 @@ const en = {
   pokerHint: "No-limit Texas Hold'em for play chips, 2 to 9 players. Everyone sits down with 100 big blinds, rebuys are free and friends can join at any time. Not rated.",
   playPoker: "Poker with bots",
   pokerRoom: "Poker room for friends",
+  gameMafia: "Mafia",
+  mafiaHint: "A voice game of hidden roles for 6 to 12 players: the Don and his mafia against the town, with a detective and a doctor. Talk only on your turn. Not rated.",
+  playMafia: "Try Mafia with bots",
+  mafiaRoom: "Mafia room for friends",
+  mafiaRulesTitle: "Mafia: how to play",
+  mPlayers: "Players",
+  mRoles: "Roles: {list}",
+  mafiaRules: [
+    "6 to 12 players. Roles: the Don and his mafia (2 mafia in all at 6-8 players, 3 at 9-11, 4 at 12), one detective, one doctor, and civilians. The detective and the doctor play for the town.",
+    "Night 1: everyone sees their own card, and the mafia see each other's cards. Nobody talks.",
+    "Day 1: introductions. Everyone has one minute, in seat order. Press Finish to end early.",
+    "Every night after that: the mafia choose a victim (they see each other's pick before locking in; if they disagree, the Don's pick wins). Then the detective checks one player and learns if they are mafia. Then the doctor heals one player (never the same player twice). Then the Don looks for the detective.",
+    "In the morning everyone learns who was killed. The victim leaves 30 seconds of last words (ანდერძი) and then only watches.",
+    "Every day the next player opens the table. From day 3 the day starts with one minute of open talk for everyone. Then everyone has one minute, and after it can name a candidate, or not.",
+    "One candidate: everyone is asked again whether they name anyone else. If nobody does, the candidate is out. Several candidates: one minute of defence each, in the order they were named, then everyone votes. A tie: the tied players get 30 seconds more and everyone votes again; a second tie means nobody leaves. The player voted out leaves 30 seconds of last words.",
+    "The mic is blocked when it isn't your turn. Pressing talk (or B) out of turn asks if you take a foul: a foul opens your mic for 15 seconds. The 4th foul puts you out of the game at once. Nobody talks at night, the dead only watch, and the text chat is closed during the game.",
+    "The town wins when every mafia member is out. The mafia win when they are as many as everyone else. At the end everyone's card is shown. Mafia is not rated.",
+  ],
   pokerRulesTitle: "Poker: how to play",
   pTableSize: "Seats at the table",
   pBlinds: "Blinds",
@@ -621,6 +639,24 @@ const ka: Dict = {
   pokerHint: "ტეხას ჰოლდემი (no-limit) სათამაშო ჩიპებზე, 2-დან 9 მოთამაშემდე. ყველა 100 დიდი ბლაინდით ჯდება, ჩიპების თავიდან აღება უფასოა და მეგობრები ნებისმიერ დროს შემოდიან. რეიტინგზე არ მოქმედებს.",
   playPoker: "პოკერი ბოტებთან",
   pokerRoom: "პოკერის ოთახი მეგობრებისთვის",
+  gameMafia: "მაფია",
+  mafiaHint: "ხმოვანი თამაში ფარული როლებით 6-დან 12 მოთამაშემდე: დონი და მისი მაფია ქალაქის წინააღმდეგ, დეტექტივით და ექიმით. ლაპარაკი მხოლოდ შენს რიგზე. რეიტინგზე არ მოქმედებს.",
+  playMafia: "მაფია ბოტებთან (საცდელი)",
+  mafiaRoom: "მაფიის ოთახი მეგობრებისთვის",
+  mafiaRulesTitle: "მაფია: წესები",
+  mPlayers: "მოთამაშეები",
+  mRoles: "როლები: {list}",
+  mafiaRules: [
+    "6-დან 12 მოთამაშემდე. როლები: დონი და მისი მაფია (სულ 2 მაფია 6-8 მოთამაშეზე, 3 — 9-11-ზე, 4 — 12-ზე), ერთი დეტექტივი, ერთი ექიმი და მშვიდობიანები. დეტექტივი და ექიმი ქალაქის მხარეს თამაშობენ.",
+    "ღამე 1: ყველა თავის კარტს ხედავს, მაფიები ერთმანეთის კარტებს. არავინ ლაპარაკობს.",
+    "დღე 1: გაცნობა. ყველას ერთი წუთი აქვს, რიგით. ადრე დასამთავრებლად დააჭირე „დასრულებას“.",
+    "ყოველ შემდეგ ღამეს: მაფია მსხვერპლს ირჩევს (დადასტურებამდე ერთმანეთის არჩევანს ხედავენ; თუ ვერ შეთანხმდნენ, დონის არჩევანი იმარჯვებს). შემდეგ დეტექტივი ერთ მოთამაშეს ამოწმებს და იგებს, მაფიაა თუ არა. შემდეგ ექიმი ერთ მოთამაშეს მკურნალობს (ერთსა და იმავეს ორჯერ ვერა). ბოლოს დონი დეტექტივს ეძებს.",
+    "დილით ყველა იგებს, ვინ მოკლეს. მსხვერპლი 30 წამიან ანდერძს ტოვებს და მერე მხოლოდ უყურებს.",
+    "ყოველ დღეს მაგიდას შემდეგი მოთამაშე ხსნის. მე-3 დღიდან დღე ერთწუთიანი საერთო საუბრით იწყება. შემდეგ ყველას ერთი წუთი აქვს და მერე შეუძლია კანდიდატი დაასახელოს, ან არა.",
+    "ერთი კანდიდატი: ყველას ხელახლა ეკითხება, ასახელებს თუ არა კიდევ ვინმეს. თუ არავინ, კანდიდატი გადის. რამდენიმე კანდიდატი: თითოეულს ერთი წუთი აქვს თავის დასაცავად, დასახელების რიგით, მერე ყველა ხმას აძლევს. ხმები თუ გაიყო, მათ კიდევ 30 წამი აქვთ და ხელახალი კენჭისყრაა; მეორედაც თუ გაიყო, არავინ მიდის. გაძევებული 30 წამიან ანდერძს ტოვებს.",
+    "როცა შენი რიგი არ არის, მიკროფონი დაბლოკილია. რიგგარეშე ლაპარაკზე (ან B-ზე) გეკითხება, იღებ თუ არა ფოლს: ფოლი მიკროფონს 15 წამით გიხსნის. მე-4 ფოლზე მაშინვე გადიხარ თამაშიდან. ღამით არავინ ლაპარაკობს, მკვდრები მხოლოდ უყურებენ, ჩატი თამაშის დროს დახურულია.",
+    "ქალაქი იმარჯვებს, როცა ყველა მაფია გავა. მაფია იმარჯვებს, როცა დანარჩენებზე ნაკლები აღარ არის. ბოლოს ყველას კარტი ჩანს. მაფია რეიტინგზე არ მოქმედებს.",
+  ],
   pokerRulesTitle: "პოკერი: წესები",
   pTableSize: "ადგილები მაგიდასთან",
   pBlinds: "ბლაინდები",
@@ -764,7 +800,7 @@ const ka: Dict = {
 
 export const dicts: Record<Lang, Dict> = { en, ka };
 
-export type T = (key: Exclude<keyof Dict, "rulesText" | "buraRules" | "pokerRules">, vars?: Record<string, string | number>) => string;
+export type T = (key: Exclude<keyof Dict, "rulesText" | "buraRules" | "pokerRules" | "mafiaRules">, vars?: Record<string, string | number>) => string;
 
 export function makeT(lang: Lang): T {
   return (key, vars) => {

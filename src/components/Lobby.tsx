@@ -8,6 +8,15 @@ import { SoundpadButtons } from "./Soundpad";
 import { pts } from "../points";
 import { GAMES, gameLabel } from "./Home";
 
+/** "1 Don, 1 mafia, detective, doctor, 2 civilians" for a table of n (same split as the server). */
+function mafiaRoleList(n: number, lang: "ka" | "en"): string {
+  const mafia = n >= 12 ? 3 : n >= 9 ? 2 : 1;
+  const civ = n - mafia - 3;
+  return lang === "ka"
+    ? `დონი, ${mafia} მაფია, დეტექტივი, ექიმი, ${civ} მშვიდობიანი`
+    : `the Don, ${mafia} mafia, a detective, a doctor, ${civ} civilians`;
+}
+
 interface Props {
   room: RoomView;
   send: (m: object) => void;
@@ -16,13 +25,14 @@ interface Props {
 }
 
 export function Lobby({ room, send, leave, voice }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}${location.pathname}#/room/${room.code}`;
 
   const game = room.config.game ?? "joker";
   const bura = game === "bura";
   const poker = game === "poker";
+  const mafia = game === "mafia";
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
 
   const copy = async () => {
@@ -118,7 +128,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
       <section className="panel">
         <div className="field">
           <span>{t("chooseGame")}</span>
-          <div className="segmented three" role="radiogroup" aria-label={t("chooseGame")}>
+          <div className="segmented four" role="radiogroup" aria-label={t("chooseGame")}>
             {GAMES.map((g) => (
               <button
                 key={g}
@@ -134,7 +144,23 @@ export function Lobby({ room, send, leave, voice }: Props) {
           </div>
           {bura && <p className="hint left">{t("buraHint")}</p>}
           {poker && <p className="hint left">{t("pokerHint")}</p>}
+          {mafia && <p className="hint left">{t("mafiaHint")}</p>}
         </div>
+        {mafia && (
+          <label className="field">
+            <span>{t("mPlayers")}</span>
+            <select
+              value={room.config.seats ?? room.seats.length}
+              disabled={!room.isHost}
+              onChange={(e) => send({ t: "config", config: { seats: Number(e.target.value) } })}
+            >
+              {[6, 7, 8, 9, 10, 11, 12].map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+            <small className="hint left">{t("mRoles", { list: mafiaRoleList(room.seats.length, lang) })}</small>
+          </label>
+        )}
         {poker && (
           <>
             <label className="field">
@@ -164,7 +190,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
             </label>
           </>
         )}
-        {!bura && !poker && (<>
+        {!bura && !poker && !mafia && (<>
         <div className="field">
           <span>{t("pairs")}</span>
           <div className="segmented" role="radiogroup" aria-label={t("pairs")}>

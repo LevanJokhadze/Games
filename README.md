@@ -39,6 +39,13 @@ drawn with CSS and inline SVG (the jokers are an original jester drawing, `src/c
   the game. Portrait phones use a seat layout that keeps the board clear; landscape puts your cards and
   buttons on the right. Table: `src/components/PokerTable.tsx`, rules: `pokerRules` in `src/i18n.ts`.
   Needs the GamesBack version with poker (merge both together).
+- **Mafia** (6-12 players, voice, not rated): fourth choice on the home screen and in the lobby (number of
+  players there). Dark red theme for the whole room (`data-game="mafia"` on `<html>`). The table shows the
+  phase and its clock, every player as a tile (speaker, fouls, candidates, your mafia family, your night
+  checks), and what you can do right now. The mic opens by itself on your turn and is blocked otherwise;
+  pressing talk or B out of turn asks whether to take a foul (15 s of mic). Night 1 flips your role card.
+  Table: `src/components/MafiaTable.tsx`, strings: `src/mafia-i18n.ts`, rules: `mafiaRules` in `src/i18n.ts`.
+  Needs the GamesBack version with Mafia (merge both together).
 - **Score sheet for games played in person** (`#/sheet/new`, `src/components/Sheet.tsx`): pick the
   four players from registered accounts (search or "you've played with"), seating order, who deals
   first, game type, khishti and pairs. Each deal: tap what everyone said (dealer's forbidden number
