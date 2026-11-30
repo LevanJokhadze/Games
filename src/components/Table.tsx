@@ -109,13 +109,27 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
 
   useTableSounds(room, myTurn, lastKey);
 
+  // Look back at the last finished trick: it shows in the middle until tapped again, for 4 s, or until the next trick ends.
+  const [peek, setPeek] = useState(false);
+  useEffect(() => {
+    if (!peek) return;
+    const id = setTimeout(() => setPeek(false), 4000);
+    return () => clearTimeout(id);
+  }, [peek]);
+  useEffect(() => setPeek(false), [lastKey, g.pulka, g.handSize]);
+  const peeking = peek && !!g.lastTrick && !held;
+
   const isSpeaking = (seat: number) => {
     const p = room.people.find((x) => x.seat === seat);
     return !!p && voice.speaking.has(p.peer);
   };
 
   const showing: { plays: Play[]; winner: number | null } =
-    g.trick.length > 0 || !held ? { plays: g.trick, winner: null } : { plays: held.plays, winner: held.winner };
+    peeking && g.lastTrick
+      ? { plays: g.lastTrick.plays, winner: g.lastTrick.winner }
+      : g.trick.length > 0 || !held
+        ? { plays: g.trick, winner: null }
+        : { plays: held.plays, winner: held.winner };
 
   const playable = new Set(myTurn && g.phase === "playing" ? g.legalCards : []);
 
@@ -162,6 +176,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
       const base = myTurn ? t("yourBid") : t("waitBid", { name: who });
       return fill !== null ? `${base} · ${t("fillNeeds", { n: bidText(fill) })}` : base;
     }
+    if (peeking && showing.winner !== null) return t("lastTrickBy", { name: names[showing.winner] });
     if (showing.winner !== null) return t("wonTrick", { name: names[showing.winner] });
     return myTurn ? (selected ? t("tapAgain") : t("yourTurn")) : t("waitPlay", { name: who });
   })();
@@ -223,7 +238,20 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
           );
         })}
 
-        <div className="trick">
+        {g.phase === "playing" && g.lastTrick && !held && (
+          <button
+            className={`last-trick-btn ${peeking ? "on" : ""}`}
+            onClick={() => setPeek((v) => !v)}
+            aria-pressed={peeking}
+            aria-label={t("lastTrick")}
+            title={t("lastTrick")}
+          >
+            <span aria-hidden="true">↶</span>
+            <span className="last-trick-label">{t("lastTrick")}</span>
+          </button>
+        )}
+
+        <div className={`trick ${peeking ? "peek" : ""}`}>
           {showing.plays.map((p) => (
             <div key={p.card.id} className={`trick-card pos-${POS[rel(p.seat)]} ${showing.winner === p.seat ? "winner" : ""} ${showing.winner !== null && showing.winner !== p.seat ? "loser" : ""}`}>
               <CardView card={p.card} size="md" />

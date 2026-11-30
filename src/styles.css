@@ -726,6 +726,55 @@ select {
 .trick-card.loser {
   opacity: 0.75;
 }
+/* Last trick: a button in the corner of the felt shows the previous trick again. */
+.last-trick-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.last-trick-btn > span:first-child {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.last-trick-btn.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.trick.peek .trick-card .card {
+  filter: saturate(0.85);
+}
+@media (max-width: 360px), (max-height: 460px) {
+  .last-trick-label {
+    display: none;
+  }
+  .last-trick-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+/* Phones held sideways: the side players sit mid-height, so the button goes to the top corner. */
+@media (max-height: 460px) {
+  .last-trick-btn {
+    top: 6px;
+    bottom: auto;
+  }
+}
 @keyframes deal-in {
   from {
     opacity: 0;
