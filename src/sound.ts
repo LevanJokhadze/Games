@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
  * Card-table sounds made with the Web Audio API (no sound files): dealing, playing a card,
  * taking a trick, your turn, the joker, warnings, chat and wins.
  */
-export type SoundName = "deal" | "play" | "joker" | "trick" | "turn" | "bid" | "warn" | "chat" | "premium" | "win";
+export type SoundName = "deal" | "play" | "joker" | "trick" | "turn" | "bid" | "warn" | "chat" | "premium" | "win" | "night" | "dawn" | "death";
 
 const KEY = "joker.sound";
 let enabled = (() => {
@@ -45,7 +45,7 @@ export function useSoundOn(): [boolean, (on: boolean) => void] {
 let ctx: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
@@ -167,6 +167,19 @@ export function play(name: SoundName): void {
       break;
     case "win":
       [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(c, t + i * 0.12, f, { dur: i === 5 ? 0.6 : 0.2, vol: 0.09, type: "triangle" }));
+      break;
+    // Mafia: a low bell as night falls, a rising chord at dawn, a dark hit when someone dies.
+    case "night":
+      [110, 165, 220.5].forEach((f, i) => tone(c, t + i * 0.02, f, { dur: 2.4, vol: 0.14 - i * 0.03 }));
+      tone(c, t, 55, { dur: 2.8, vol: 0.12, type: "triangle" });
+      break;
+    case "dawn":
+      [262, 330, 392, 523].forEach((f, i) => tone(c, t + i * 0.16, f, { dur: 1.2, vol: 0.06, type: "triangle" }));
+      break;
+    case "death":
+      tone(c, t, 196, { dur: 0.9, vol: 0.16, type: "sawtooth", slideTo: 49 });
+      tone(c, t, 98, { dur: 1.4, vol: 0.16, slideTo: 41 });
+      swish(c, t, { dur: 0.4, freq: 300, q: 0.5, vol: 0.4, sweepTo: 80 });
       break;
   }
 }

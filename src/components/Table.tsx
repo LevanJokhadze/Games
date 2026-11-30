@@ -8,6 +8,7 @@ import type { Voice } from "../voice";
 import { onPremium } from "../premium";
 import { Avatar } from "./Avatar";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
+import { SoundpadButton } from "./Soundpad";
 import { Scoreboard, teamTotals } from "./Scoreboard";
 import { bidBalance, bidText, fillNeeded, pts } from "../points";
 import { play as playSound } from "../sound";
@@ -188,6 +189,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
         <div className="topbar-voice">
           <VoiceControl voice={voice} compact />
         </div>
+        <SoundpadButton />
         <button className="icon-btn chat-btn" onClick={() => setShowChat(true)} aria-label={t("chat")}>
           💬{unread > 0 && <span className="unread">{unread > 9 ? "9+" : unread}</span>}
         </button>

@@ -104,7 +104,7 @@ export interface ChatLine {
   sys?: SysNotice;
 }
 
-export type GameKind = "joker" | "bura" | "poker" | "backgammon";
+export type GameKind = "joker" | "bura" | "poker" | "backgammon" | "mafia";
 
 export interface GameConfig {
   /** Which card game the room plays (older rooms: Joker). */
@@ -113,7 +113,7 @@ export interface GameConfig {
   khishti: number;
   /** Partners sit opposite: seats 0 & 2 against 1 & 3. */
   pairs: boolean;
-  /** Poker: table size (2-9). */
+  /** Poker: table size (2-9). Mafia: players (6-12). */
   seats?: number;
   /** Poker: big blind. */
   bb?: number;
@@ -133,7 +133,7 @@ export interface RoomView {
   serverTime: number;
   chat: ChatLine[];
   seats: (SeatView | null)[];
-  game: GameView | BuraView | PokerView | BgView | null;
+  game: GameView | BuraView | PokerView | BgView | MafiaView | null;
   /** Poker: chips won or lost by players who left the table. */
   ledger?: { name: string; net: number }[];
   ratingChanges: (RatingChange | null)[] | null;
@@ -401,4 +401,73 @@ export interface BgView {
   canUndo: boolean;
   canDone: boolean;
   mustAnswer: boolean;
+}
+
+// ---------- Mafia (6-12 players, voice) ----------
+
+export type MafiaRole = "don" | "mafia" | "detective" | "doctor" | "civilian";
+
+export type MafiaPhase =
+  | "intro"
+  | "dawn"
+  | "lastWill"
+  | "discussion"
+  | "speech"
+  | "nominate"
+  | "reask"
+  | "defense"
+  | "vote"
+  | "nightMafia"
+  | "nightDetective"
+  | "nightDoctor"
+  | "nightDon"
+  | "gameOver";
+
+export interface MafiaEvent {
+  day: number;
+  kind: "killed" | "quiet" | "nominated" | "noCandidates" | "votes" | "tie" | "noElimination" | "eliminated" | "foul" | "foulOut" | "win";
+  seat?: number;
+  by?: number;
+  votes?: { seat: number; n: number }[];
+  fouls?: number;
+  winner?: "town" | "mafia";
+}
+
+export interface MafiaCheck {
+  night: number;
+  seat: number;
+  hit: boolean;
+}
+
+export interface MafiaView {
+  kind: "mafia";
+  n: number;
+  day: number;
+  phase: MafiaPhase;
+  startedAt: number;
+  endsAt: number;
+  speaker: number;
+  queue: number[];
+  alive: boolean[];
+  fouls: number[];
+  talkUntil: number[];
+  /** Roles you can see (yours; the mafia see each other; everyone's at the end). */
+  roles: (MafiaRole | null)[];
+  myRole: MafiaRole | null;
+  nominees: number[];
+  nominators: number[];
+  decided: boolean;
+  answered: boolean[] | null;
+  myVote: number | null;
+  tieRound: boolean;
+  mafiaPicks: (number | null)[] | null;
+  mafiaLocked: boolean[] | null;
+  nightPick: number | null;
+  checks: MafiaCheck[];
+  healHistory: number[];
+  canTalk: boolean[];
+  night: boolean;
+  log: MafiaEvent[];
+  winner: "town" | "mafia" | null;
+  durations: { foul: number };
 }

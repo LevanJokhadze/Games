@@ -9,6 +9,8 @@ import { Table } from "./components/Table";
 import { BuraTable } from "./components/BuraTable";
 import { PokerTable } from "./components/PokerTable";
 import { BackgammonTable } from "./components/BackgammonTable";
+import { MafiaTable } from "./components/MafiaTable";
+import { SoundpadContext, SoundpadNote, useSoundpad } from "./components/Soundpad";
 import { Lang, LangContext, makeT, useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import { useVoice } from "./voice";
@@ -258,6 +260,7 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
   const { t } = useI18n();
   const { room, status, error, clearError, send, clockOffset, subscribe } = useRoom(code, name, onAuthError);
   const voice = useVoice(room, send, subscribe);
+  const soundpad = useSoundpad(send, subscribe, room?.peer);
 
   useEffect(() => {
     if (room && autostart.current && room.status === "lobby" && room.isHost) {
@@ -265,6 +268,21 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
       send({ t: "start" });
     }
   }, [room, send, autostart]);
+
+  // Mafia rooms get their own dark red look (lobby and table).
+  const mafia = room?.config.game === "mafia";
+  useEffect(() => {
+    const el = document.documentElement;
+    if (!mafia) return;
+    el.dataset.game = "mafia";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const before = meta?.getAttribute("content") ?? null;
+    meta?.setAttribute("content", "#0a0506");
+    return () => {
+      delete el.dataset.game;
+      if (before) meta?.setAttribute("content", before);
+    };
+  }, [mafia]);
 
   useEffect(() => {
     if (!error) return;
@@ -283,13 +301,16 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
   if (!room) return <main className="center-screen"><div className="spinner" />{t("connecting")}</main>;
 
   return (
-    <>
+    <SoundpadContext.Provider value={soundpad}>
       {status !== "open" && <div className="conn-banner">{t("reconnecting")}</div>}
+      <SoundpadNote />
       {error && <div className="toast" role="alert">{error}</div>}
       {room.status === "lobby" ? (
         <Lobby room={room} send={send} leave={leave} voice={voice} />
       ) : room.game?.kind === "backgammon" ? (
         <BackgammonTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} openMatch={openMatch} voice={voice} />
+      ) : room.game?.kind === "mafia" ? (
+        <MafiaTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "poker" ? (
         <PokerTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "bura" ? (
@@ -297,6 +318,6 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
       ) : (
         <Table room={room} send={send} leave={leave} clockOffset={clockOffset.current} openMatch={openMatch} voice={voice} />
       )}
-    </>
+    </SoundpadContext.Provider>
   );
 }

@@ -5,6 +5,7 @@ import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
 import { CardBack, CardView, RANK_LABEL, SUIT_SYMBOL, SuitBadge } from "./CardView";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
+import { SoundpadButton } from "./Soundpad";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 
@@ -174,6 +175,7 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
         <div className="topbar-voice">
           <VoiceControl voice={voice} compact />
         </div>
+        <SoundpadButton />
         <button className="icon-btn chat-btn" onClick={() => setShowChat(true)} aria-label={t("chat")}>
           💬{unread > 0 && <span className="unread">{unread > 9 ? "9+" : unread}</span>}
         </button>

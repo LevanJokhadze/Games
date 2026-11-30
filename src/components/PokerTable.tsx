@@ -5,6 +5,7 @@ import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
 import { CardBack, CardView } from "./CardView";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
+import { SoundpadButton } from "./Soundpad";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 import { play as playSound } from "../sound";
@@ -210,6 +211,7 @@ export function PokerTable({ room, send, leave, clockOffset, voice }: Props) {
         <div className="topbar-voice">
           <VoiceControl voice={voice} compact />
         </div>
+        <SoundpadButton />
         <button className="icon-btn chat-btn" onClick={() => setShowChat(true)} aria-label={t("chat")}>
           💬{unread > 0 && <span className="unread">{unread > 9 ? "9+" : unread}</span>}
         </button>
