@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n";
-import type { BuraPlay, BuraRound, BuraView, Card, RoomView } from "../types";
+import type { BuraAnswer, BuraPlay, BuraRound, BuraView, Card, RoomView, Suit } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
 import { CardBack, CardView, RANK_LABEL, SUIT_SYMBOL, SuitBadge } from "./CardView";
@@ -22,6 +22,11 @@ const POS = ["bottom", "left", "top", "right"] as const;
 export const RAISE_NAMES: Record<string, string[]> = {
   ka: ["", "", "დავი", "სე", "ჩარი", "ფანჯი", "შაში"],
   en: ["", "", "davi", "se", "chari", "panji", "shashi"],
+};
+
+export const SUIT_NAMES: Record<string, Record<Suit, string>> = {
+  ka: { S: "ყვავი", C: "ჯვარი", H: "გული", D: "აგური" },
+  en: { S: "spades", C: "clubs", H: "hearts", D: "diamonds" },
 };
 
 function useNow(active: boolean) {
@@ -136,13 +141,19 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
   const kickLeft = myKickAt ? Math.max(0, Math.ceil((myKickAt - serverNow) / 1000)) : 0;
 
   const r = g.raise;
+  const suitName = (su: Suit) => SUIT_NAMES[lang]?.[su] ?? SUIT_NAMES.en[su];
+  // "K ♣ ჯვარი": the trump card, or just the suit if the card is unknown.
+  const trumpText = g.trumpCard ? `${cardName(g.trumpCard)} ${suitName(g.trump)}` : `${SUIT_SYMBOL[g.trump]} ${suitName(g.trump)}`;
+  const answerLabel = (a: BuraAnswer) =>
+    !r ? "" : a === "accept" ? t("bAccept", { n: r.to }) : a === "raise" ? t("bReraise", { raise: raiseName(r.to + 1), n: r.to + 1 }) : t("bFold", { n: g.stake });
   const status = (() => {
     if (!playing) return "";
     const who = name(g.turn);
     if (r) {
       if (r.stage === "partner") return myTurn ? "" : t("bWaitPartner", { name: who, raise: raiseName(r.to), n: r.to });
-      if (r.stage === "answer") return myTurn ? t("bTheyRaise", { name: name(r.by), raise: raiseName(r.to), n: r.to }) : t("bWaitAnswer", { name: who, raise: raiseName(r.to), n: r.to });
-      return myTurn ? "" : t("bWaitAnswerPartner", { name: name(r.answerer ?? g.turn) });
+      if (r.stage === "answer") return myTurn ? "" : t("bWaitAnswer", { name: who, raise: raiseName(r.to), n: r.to });
+      const a = r.answerer ?? g.turn;
+      return myTurn ? "" : t("bWaitTeam", { a: name(a), b: name((a + 2) % 4) });
     }
     if (showing?.done) return t("wonTrick", { name: name(showing.best) });
     if (!myTurn) return t("bWait", { name: who });
@@ -166,10 +177,16 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
             </>
           )}
         </div>
-        <div className="trump-info" title={t("bTrump")}>
+        <div className="trump-info" title={t("bTrumpIs", { card: trumpText })}>
           <span className="trump-label">{t("bTrump")}</span>
-          <SuitBadge suit={g.trump} />
-          {g.trumpCard && <CardView card={g.trumpCard} size="sm" />}
+          {g.trumpCard ? (
+            <span className={`trump-card ${g.trumpInStock === false ? "drawn" : ""}`}>
+              <CardView card={g.trumpCard} size="sm" label={t("bTrumpIs", { card: trumpText })} />
+            </span>
+          ) : (
+            <SuitBadge suit={g.trump} />
+          )}
+          <span className={`trump-name ${g.trump === "H" || g.trump === "D" ? "red" : ""}`}>{suitName(g.trump)}</span>
           <span className="stock-count" title={t("bStock", { n: g.stockCount })}>🂠{g.stockCount}</span>
         </div>
         <div className="topbar-voice">
@@ -199,7 +216,7 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
             <span className="bubble-text">{bubble.sys ? bubble.text : <><strong>{bubble.name}:</strong> {bubble.text}</>}</span>
           </button>
         )}
-        {g.round === 0 && g.cut && !g.trick && !held && g.lastTrick === null && (
+        {g.round === 0 && g.cut && !g.trick && !held && !r && g.lastTrick === null && (
           <div className="premium-note cut-note" role="status">
             {t("bCut", { card: cardName(g.cut), name: name(g.dealer) })}
           </div>
@@ -232,7 +249,8 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
                   c && p.up[i] ? (
                     <CardView key={c.id} card={c} size="md" />
                   ) : c ? (
-                    <span key={c.id} className="own-down" title="↓">
+                    // Didn't beat: still shown face up to everyone, just greyed out.
+                    <span key={c.id} className="own-down">
                       <CardView card={c} size="md" />
                     </span>
                   ) : (
@@ -280,13 +298,7 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
             )}
             {r && g.need === "approve" && (
               <div className="raise-box">
-                <p>
-                  {r.stage === "partner"
-                    ? t("bPartnerRaise", { name: name(r.by), raise: raiseName(r.to), n: r.to })
-                    : r.answer === "fold"
-                      ? t("bPartnerFold", { name: name(r.answerer!) })
-                      : t("bPartnerReraise", { name: name(r.answerer!), raise: raiseName(r.to + 1), n: r.to + 1 })}
-                </p>
+                <p>{t("bPartnerRaise", { name: name(r.by), raise: raiseName(r.to), n: r.to })}</p>
                 <div className="raise-row">
                   <button className="btn btn-primary" onClick={() => act({ t: "approve", yes: true })}>✓ {t("bAgree")}</button>
                   <button className="btn" onClick={() => act({ t: "approve", yes: false })}>✕ {t("bDisagree")}</button>
@@ -294,14 +306,31 @@ export function BuraTable({ room, send, leave, clockOffset, openMatch, voice }: 
               </div>
             )}
             {r && g.need === "respond" && (
-              <div className="raise-row">
-                <button className="btn btn-primary" onClick={() => act({ t: "respond", answer: "accept" })}>✓ {t("bAccept", { n: r.to })}</button>
-                {g.canRaiseAgain && (
-                  <button className="btn" onClick={() => act({ t: "respond", answer: "raise" })}>
-                    ⬆ {t("bReraise", { raise: raiseName(r.to + 1), n: r.to + 1 })}
-                  </button>
-                )}
-                <button className="btn btn-ghost" onClick={() => act({ t: "respond", answer: "fold" })}>{t("bFold", { n: g.stake })}</button>
+              <div className="raise-box">
+                <p>
+                  {r.stage === "answer"
+                    ? t("bSuggest", { name: name(r.by), raise: raiseName(r.to), n: r.to, partner: name((me + 2) % 4) })
+                    : r.stage === "answerPartner"
+                      ? t("bPartnerSuggests", { name: name(r.answerer!), answer: answerLabel(r.answer!) })
+                      : t("bPartnerCounter", { name: name((me + 2) % 4), answer: answerLabel(r.counter!) })}
+                </p>
+                <div className="raise-row">
+                  {(["accept", "raise", "fold"] as const)
+                    .filter((a) => a !== "raise" || g.canRaiseAgain)
+                    .map((a) => {
+                      // Highlight what the partner picked, so agreeing is one tap.
+                      const theirs = r.stage === "answerPartner" ? r.answer : r.stage === "answerBack" ? r.counter : null;
+                      const primary = theirs ? a === theirs : a === "accept";
+                      const icon = a === "accept" ? "✓ " : a === "raise" ? "⬆ " : "";
+                      return (
+                        <button key={a} className={`btn ${primary ? "btn-primary" : a === "fold" ? "btn-ghost" : ""}`} onClick={() => act({ t: "respond", answer: a })}>
+                          {icon}
+                          {answerLabel(a)}
+                          {theirs === a && " 🤝"}
+                        </button>
+                      );
+                    })}
+                </div>
               </div>
             )}
             {cardMode && (
