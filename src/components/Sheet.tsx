@@ -8,9 +8,10 @@ import { useI18n } from "../i18n";
 import { bidBalance, bidText, pts } from "../points";
 import type { GameConfig, Profile, Sheet, SheetDeal } from "../types";
 import { Avatar } from "./Avatar";
+import { TitleBadge } from "./Ratings";
 import { ScoreTable } from "./Scoreboard";
 
-type PlayerPick = Pick<Profile, "id" | "nickname" | "firstName" | "lastName" | "avatarUrl" | "rating">;
+type PlayerPick = Pick<Profile, "id" | "nickname" | "firstName" | "lastName" | "avatarUrl" | "rating" | "ratings" | "title">;
 
 function useErr() {
   const { t } = useI18n();
@@ -87,7 +88,8 @@ export function NewSheetPage({ me, back, open }: { me: Profile; back: () => void
                   <Avatar url={p.avatarUrl} name={p.nickname} size={32} />
                   <span className="seat-name">
                     {p.nickname}
-                    <small className="muted"> {p.rating}</small>
+                    <TitleBadge title={p.title} short />
+                    <small className="muted"> {p.ratings?.joker.rating ?? p.rating}</small>
                   </span>
                   {p.id !== me.id && (
                     <button className="btn btn-small btn-ghost" onClick={() => put(i, null)} aria-label={t("remove")}>✕</button>
@@ -191,10 +193,13 @@ function PlayerSearch({ exclude, recent, onPick }: { exclude: string[]; recent: 
             <button className="lb-row" onClick={() => onPick(p)}>
               <Avatar url={p.avatarUrl} name={p.nickname} size={34} />
               <span className="lb-name">
-                <strong>{p.nickname}</strong>
+                <span className="lb-nick">
+                  <strong>{p.nickname}</strong>
+                  <TitleBadge title={p.title} short />
+                </span>
                 <small>{p.firstName} {p.lastName}</small>
               </span>
-              <span className="lb-rating">{p.rating}</span>
+              <span className="lb-rating">{p.ratings?.joker.rating ?? p.rating}</span>
             </button>
           </li>
         ))}

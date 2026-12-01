@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import type { BgFrom, BgGameResult, BgStep, BgTo, BgView, RoomView } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
+import { GameRatingChange, TitleBadge } from "./Ratings";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
@@ -537,6 +538,7 @@ function BgBadge({ area, room, seat, active, timer, timerMax = 30_000, warn, spe
       <Avatar url={s?.avatarUrl} name={s?.name ?? "?"} bot={s?.bot} size={26} />
       <span className="bg-name">
         <span className="name-text">{s?.name ?? "—"}</span>
+        <TitleBadge title={s?.title} short />
         {speaking && <span className="speaking-icon" aria-label="🔊">🔊</span>}
         {s?.afkKickAt ? <small className="afk-tag">🤖 {t("botPlaying")}</small> : s?.left ? <small className="afk-tag">🚪 {t("leftTag")}</small> : s && !s.connected ? <small className="offline-tag">{t("offline")}</small> : null}
       </span>
@@ -602,12 +604,7 @@ function BgMatchOver({ room, send, leave, openGames, openMatch }: { room: RoomVi
               <span className="name-link">{name(s)}</span>
               <strong>{g.score[s]}</strong>
               <span className="rating-cell">
-                {c && (
-                  <>
-                    <span className="muted small">{c.after}</span>
-                    <span className={`delta ${c.delta > 0 ? "pos" : c.delta < 0 ? "neg" : ""}`}>{c.delta > 0 ? `+${c.delta}` : c.delta}</span>
-                  </>
-                )}
+                {c && <GameRatingChange c={c} />}
               </span>
             </li>
           );

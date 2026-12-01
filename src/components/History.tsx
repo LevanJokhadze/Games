@@ -8,6 +8,7 @@ import { pts } from "../points";
 import { BuraRoundsTable } from "./BuraTable";
 import { BgGamesTable } from "./BackgammonTable";
 import type { BgGameResult, BuraRound } from "../types";
+import { RatingCards, TitleBadge } from "./Ratings";
 
 /** Joker scores are written in hundreds; Bura and backgammon scores are match points. */
 const score = (mode: string, n: number) => (mode === "bura" || mode === "backgammon" ? String(n) : pts(n));
@@ -57,7 +58,11 @@ export function GameList({ games, userId, open }: { games: GameRecord[]; userId:
                   {(partner ? others.filter((p) => p !== partner) : others).map((p) => p.name).join(", ")}
                 </span>
               </span>
-              <Delta before={g.ratingBefore} after={g.ratingAfter} />
+              {g.gameRatingAfter != null ? (
+                <Delta before={g.gameRatingBefore ?? null} after={g.gameRatingAfter} />
+              ) : (
+                <Delta before={g.ratingBefore} after={g.ratingAfter} />
+              )}
             </button>
           </li>
         );
@@ -112,16 +117,17 @@ export function PlayerPage({ id, me, back, openMatch }: { id: string; me: Profil
           <div className="player-head">
             <Avatar url={user.avatarUrl} name={user.nickname} size={84} />
             <div>
-              <h2>{user.nickname}</h2>
+              <h2>
+                {user.nickname} <TitleBadge title={user.title} />
+              </h2>
               <p className="muted">{user.firstName} {user.lastName}</p>
               <div className="player-stats">
-                <span><strong>{user.rating}</strong> {t("rating")}</span>
                 <span><strong>{user.peak}</strong> {t("peak")}</span>
-                <span><strong>{user.games}</strong> {t("games")}</span>
                 <span><strong>{user.wins}</strong> {t("wins")}</span>
               </div>
             </div>
           </div>
+          <RatingCards user={user} />
         </section>
       )}
       {games && (
@@ -200,8 +206,23 @@ export function MatchPage({ id, me, back, openPlayer }: { id: string; me: Profil
                   )}
                   <strong>{score(m.mode, p.score)}</strong>
                   <span className="rating-cell">
-                    {p.ratingAfter !== null && <span className="muted small">{p.ratingAfter}</span>}
-                    <Delta before={p.ratingBefore} after={p.ratingAfter} />
+                    {p.gameRatingAfter != null ? (
+                      <>
+                        <span className="muted small">{p.gameRatingAfter}</span>
+                        <Delta before={p.gameRatingBefore ?? null} after={p.gameRatingAfter} />
+                        {p.ratingBefore !== null && p.ratingAfter !== null && (
+                          <span className="master-delta" title={t("masterElo")}>
+                            👑 {p.ratingAfter - p.ratingBefore > 0 ? "+" : ""}
+                            {p.ratingAfter - p.ratingBefore}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {p.ratingAfter !== null && <span className="muted small">{p.ratingAfter}</span>}
+                        <Delta before={p.ratingBefore} after={p.ratingAfter} />
+                      </>
+                    )}
                   </span>
                 </li>
               ))}
