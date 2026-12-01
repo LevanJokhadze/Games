@@ -3954,6 +3954,8 @@ select {
     padding: 8px 10px;
     font-size: 0.9rem;
     flex-basis: 40%;
+  }
+}
 
 /* ---------- Mafia: dark red theme (lobby and table) ---------- */
 :root[data-game="mafia"] {
@@ -4863,4 +4865,110 @@ select {
 }
 .trump-name.red {
   color: #ff6b6b;
+}
+
+/* ---------- Per-game Elo, Master Elo, titles ---------- */
+.title-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.title-badge.short {
+  padding: 0 5px;
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+.title-badge.master {
+  background: linear-gradient(135deg, #cfd8e3, #8fa3b8);
+  color: #13202d;
+}
+.title-badge.grandmaster {
+  background: linear-gradient(135deg, #ffe17a, #f5b301 55%, #d48a00);
+  color: var(--accent-ink);
+  box-shadow: 0 0 8px rgba(245, 179, 1, 0.45);
+}
+.lb-nick {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.lb-nick strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+.lb-tabs button {
+  padding: 9px 2px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 420px) {
+  .lb-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rating-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+@media (max-width: 420px) {
+  .rating-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rating-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--panel-border);
+  min-width: 0;
+}
+.rating-card.master {
+  border-color: var(--accent);
+  background: rgba(245, 179, 1, 0.1);
+}
+.rating-card .rc-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.rating-card strong {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.rating-card.unplayed strong {
+  color: var(--muted);
+}
+.rating-card small {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.master-delta {
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
 }

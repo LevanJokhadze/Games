@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import type { RoomView } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
+import { TitleBadge } from "./Ratings";
 import { ChatBody, VoiceControl } from "./Chat";
 import { SoundpadButtons } from "./Soundpad";
 import { pts } from "../points";
@@ -90,6 +91,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
                   <Avatar url={s.avatarUrl} name={s.name} bot={s.bot} size={34} />
                   <span className="seat-name">
                     {s.name}
+                    <TitleBadge title={s.title} short />
                     {s.you && <em> ({t("you")})</em>}
                     {s.rating !== null && <small className="seat-rating">{s.rating}</small>}
                   </span>

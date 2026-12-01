@@ -6,6 +6,7 @@ import type { GameKind, Profile, Sheet } from "../types";
 import { SheetBanners } from "./Sheet";
 import { Avatar } from "./Avatar";
 import { Leaderboard } from "./Leaderboard";
+import { RatingCards, TitleBadge } from "./Ratings";
 import { Modal } from "./Modal";
 import { ProfileForm } from "./ProfileForm";
 import { Rules } from "./Rules";
@@ -69,8 +70,8 @@ export function Home({ me, setMe, onLogout, go, nav, theme, setTheme }: Props) {
       <button className="me-chip" onClick={() => setSheet("profile")} aria-label={t("profile")}>
         <Avatar url={me.avatarUrl} name={me.nickname} size={36} />
         <span className="me-chip-text">
-          <strong>{me.nickname}</strong>
-          <small>{me.rating} · {t("rating")}</small>
+          <strong>{me.nickname} <TitleBadge title={me.title} short /></strong>
+          <small>{me.rating} · {t("masterElo")}</small>
         </span>
       </button>
 
@@ -182,10 +183,14 @@ function ProfileSheet({ me, setMe, onLogout, onClose }: { me: Profile; setMe: (p
   };
   return (
     <Modal title={t("editProfile")} onClose={onClose}>
+      {me.title && (
+        <p className="center">
+          <TitleBadge title={me.title} />
+        </p>
+      )}
+      <RatingCards user={me} />
       <div className="player-stats center">
-        <span><strong>{me.rating}</strong> {t("rating")}</span>
         <span><strong>{me.peak}</strong> {t("peak")}</span>
-        <span><strong>{me.games}</strong> {t("games")}</span>
         <span><strong>{me.wins}</strong> {t("wins")}</span>
       </div>
       <ProfileForm

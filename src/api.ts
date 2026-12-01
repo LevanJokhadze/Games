@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GameConfig, GameKind, GameRecord, Match, Profile, RoomView, Sheet, SheetDeal } from "./types";
+import type { GameConfig, GameKind, GameRecord, Match, Profile, RatedGame, RoomView, Sheet, SheetDeal } from "./types";
 
 const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
 export const API_URL =
@@ -96,8 +96,10 @@ export async function updateMe(p: Partial<ProfileInput>): Promise<Profile> {
   return (await api<{ user: Profile }>("/api/me", { method: "PUT", body: JSON.stringify(p) })).user;
 }
 
-export async function fetchLeaderboard(): Promise<(Profile & { rank: number })[]> {
-  return (await api<{ players: (Profile & { rank: number })[] }>("/api/leaderboard?limit=100")).players;
+/** By Master Elo, or by one game's Elo. */
+export async function fetchLeaderboard(game: RatedGame | null = null): Promise<(Profile & { rank: number })[]> {
+  const q = game ? `&game=${game}` : "";
+  return (await api<{ players: (Profile & { rank: number })[] }>(`/api/leaderboard?limit=100${q}`)).players;
 }
 
 export async function fetchUser(id: string): Promise<{ user: Profile; games: GameRecord[] }> {
