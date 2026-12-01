@@ -6,6 +6,7 @@ import { Avatar } from "./Avatar";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
+import { SoundpadButton } from "./Soundpad";
 import { play as playSound } from "../sound";
 
 interface Props {
@@ -208,6 +209,7 @@ export function BackgammonTable({ room, send, leave, clockOffset, openMatch, voi
         <div className="topbar-voice">
           <VoiceControl voice={voice} compact />
         </div>
+        <SoundpadButton />
         <button className="icon-btn chat-btn" onClick={() => setShowChat(true)} aria-label={t("chat")}>
           💬{unread > 0 && <span className="unread">{unread > 9 ? "9+" : unread}</span>}
         </button>
