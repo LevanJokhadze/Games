@@ -66,6 +66,8 @@ export interface Profile {
   avatarUrl: string;
   /** Can log in with nickname + password on another device. */
   hasPassword?: boolean;
+  /** Set while this account is disqualified (only on your own profile). */
+  disqualifiedUntil?: string | null;
 }
 
 export interface RatingChange {

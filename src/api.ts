@@ -92,6 +92,11 @@ export async function fetchMe(): Promise<Profile | null> {
   }
 }
 
+/** Lifts your disqualification if the code is right (checked on the server). */
+export async function unlockDisqualification(phrase: string): Promise<Profile> {
+  return (await api<{ user: Profile }>("/api/me/unlock", { method: "POST", body: JSON.stringify({ phrase }) })).user;
+}
+
 export async function updateMe(p: Partial<ProfileInput>): Promise<Profile> {
   return (await api<{ user: Profile }>("/api/me", { method: "PUT", body: JSON.stringify(p) })).user;
 }
@@ -213,6 +218,7 @@ export function useRoom(code: string, name: string, onAuthError?: () => void) {
           listeners.current.forEach((fn) => fn(m));
         } else if (m.t === "error") {
           if (m.code === "auth") onAuthError?.();
+          else if (m.code === "disqualified") location.reload();
           else setError(m.message);
         }
       };
