@@ -86,7 +86,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
     prevFinished.current = finishedPulkas;
   }, [finishedPulkas]);
 
-  // Keep the finished trick on the table for a moment so everyone can see who took it.
+  // Keep the finished trick on the table for 3 s so everyone can see who took it (the server waits as long).
   const [held, setHeld] = useState<{ plays: Play[]; winner: number } | null>(null);
   const lastKey = g.lastTrick ? g.lastTrick.plays.map((p) => p.card.id).join(",") : "";
   const prevKey = useRef(lastKey);
@@ -94,7 +94,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
     if (lastKey && lastKey !== prevKey.current) {
       prevKey.current = lastKey;
       setHeld(g.lastTrick);
-      const id = setTimeout(() => setHeld(null), 1500);
+      const id = setTimeout(() => setHeld(null), TRICK_HOLD_MS);
       return () => clearTimeout(id);
     }
     prevKey.current = lastKey;
@@ -131,7 +131,9 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
         ? { plays: g.trick, winner: null }
         : { plays: held.plays, winner: held.winner };
 
-  const playable = new Set(myTurn && g.phase === "playing" ? g.legalCards : []);
+  // While the finished trick is still showing, the next lead waits so nobody misses it.
+  const holding = !!held && g.trick.length === 0;
+  const playable = new Set(myTurn && g.phase === "playing" && !holding ? g.legalCards : []);
 
   const play = (card: Card) => {
     if (!playable.has(card.id)) return;
@@ -320,7 +322,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
             cards={g.hand}
             hiddenExtra={g.phase === "trump" ? g.handCounts[room.you] - g.hand.length : 0}
             playable={playable}
-            dim={myTurn && g.phase === "playing"}
+            dim={myTurn && g.phase === "playing" && !holding}
             selected={selected}
             onTap={play}
           />
@@ -339,6 +341,8 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
     </main>
   );
 }
+
+const TRICK_HOLD_MS = 3000;
 
 function JokerCaption({ mode }: { mode: JokerMode }) {
   const { t } = useI18n();
