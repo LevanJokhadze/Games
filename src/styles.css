@@ -2598,8 +2598,8 @@ select {
 }
 .own-down {
   display: block;
-  opacity: 0.6;
-  filter: grayscale(0.5);
+  opacity: 0.78;
+  filter: grayscale(0.35);
 }
 .round-result {
   position: absolute;
@@ -4889,4 +4889,27 @@ select {
   .m-tile.talking .m-avatar::after {
     animation: none;
   }
+}
+
+/* ---------- Bura: trump card and its name ("K ♣ ჯვარი"), always in the top bar ---------- */
+.bura .trump-info {
+  gap: 4px;
+  flex: none;
+}
+.trump-card {
+  display: inline-flex;
+}
+.trump-card .card-sm {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.trump-card.drawn .card-sm {
+  opacity: 0.8;
+}
+.trump-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.trump-name.red {
+  color: #ff6b6b;
 }

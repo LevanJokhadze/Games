@@ -201,13 +201,18 @@ export interface BuraPlay {
   up: boolean[];
 }
 
+export type BuraAnswer = "accept" | "raise" | "fold";
+
 export interface BuraRaise {
   by: number;
   leader: number;
   to: number;
-  stage: "partner" | "answer" | "answerPartner";
+  stage: "partner" | "answer" | "answerPartner" | "answerBack";
   answerer: number | null;
-  answer: "raise" | "fold" | null;
+  /** What the first answering partner suggested. */
+  answer: BuraAnswer | null;
+  /** What the other partner picked instead (stage answerBack). */
+  counter?: BuraAnswer | null;
 }
 
 export interface BuraRound {
@@ -234,6 +239,8 @@ export interface BuraView {
   turn: number;
   trump: Suit;
   trumpCard: Card | null;
+  /** The trump card still lies under the stock. */
+  trumpInStock?: boolean;
   stockCount: number;
   handCounts: number[];
   hand: Card[];
