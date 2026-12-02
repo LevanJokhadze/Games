@@ -10,6 +10,7 @@ import { BuraTable } from "./components/BuraTable";
 import { PokerTable } from "./components/PokerTable";
 import { BackgammonTable } from "./components/BackgammonTable";
 import { MafiaTable } from "./components/MafiaTable";
+import { DisqualifiedScreen } from "./components/Disqualified";
 import { SoundpadContext, SoundpadNote, useSoundpad } from "./components/Soundpad";
 import { Lang, LangContext, makeT, useI18n } from "./i18n";
 import { useTheme } from "./theme";
@@ -146,6 +147,8 @@ export function App() {
               setMe(p);
             }}
           />
+        ) : me.disqualifiedUntil && Date.parse(me.disqualifiedUntil) > Date.now() ? (
+          <DisqualifiedScreen me={me} until={me.disqualifiedUntil} onFree={setMe} onLogout={() => setMe(null)} />
         ) : route.page === "room" ? (
           <RoomScreen
             key={route.code}
