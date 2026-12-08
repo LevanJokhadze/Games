@@ -54,15 +54,32 @@ export interface GameView {
   forbiddenBid: number | null;
 }
 
+/** Games with their own Elo. */
+export type RatedGame = "joker" | "bura" | "backgammon";
+/** Master: more than 10 rated games in total; GrandMaster: more than 15. */
+export type Title = "master" | "grandmaster";
+
+export interface GameRating {
+  rating: number;
+  games: number;
+  wins: number;
+  peak: number;
+}
+
 export interface Profile {
   id: string;
   nickname: string;
   firstName: string;
   lastName: string;
+  /** Master Elo: one Elo over all rated games. */
   rating: number;
+  /** Rated games in total. */
   games: number;
   wins: number;
   peak: number;
+  /** Elo per game (older servers may not send it). */
+  ratings?: Record<RatedGame, GameRating>;
+  title?: Title | null;
   avatarUrl: string;
   /** Can log in with nickname + password on another device. */
   hasPassword?: boolean;
@@ -70,16 +87,21 @@ export interface Profile {
   disqualifiedUntil?: string | null;
 }
 
+/** Master Elo change, and the change of the table's game Elo. */
 export interface RatingChange {
   before: number;
   after: number;
   delta: number;
+  game?: { key: RatedGame; before: number; after: number; delta: number };
 }
 
 export interface SeatView {
   name: string;
   avatarUrl: string | null;
+  /** Elo in this table's game (Master Elo at unrated tables). */
   rating: number | null;
+  masterRating?: number | null;
+  title?: Title | null;
   userId: string | null;
   bot: boolean;
   connected: boolean;
@@ -166,8 +188,13 @@ export interface GameRecord {
   pairs: boolean;
   score: number;
   place: number;
+  /** Master Elo. */
   ratingBefore: number;
   ratingAfter: number;
+  /** Which game's Elo it counted for, and that Elo before / after. */
+  game?: RatedGame;
+  gameRatingBefore?: number | null;
+  gameRatingAfter?: number | null;
   players: { name: string; userId: string | null; score: number; place: number }[];
 }
 
@@ -181,6 +208,8 @@ export interface MatchPlayer {
   place: number;
   ratingBefore: number | null;
   ratingAfter: number | null;
+  gameRatingBefore?: number | null;
+  gameRatingAfter?: number | null;
 }
 
 export interface Match {
@@ -273,7 +302,9 @@ export interface SheetPlayer {
   nickname: string;
   firstName: string;
   lastName: string;
+  /** Joker Elo. */
   rating: number;
+  title?: Title | null;
   avatarUrl: string;
 }
 

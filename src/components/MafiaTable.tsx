@@ -5,6 +5,7 @@ import { play as playSound } from "../sound";
 import type { MafiaEvent, MafiaRole, MafiaView, RoomView } from "../types";
 import { voiceSupported, type Voice } from "../voice";
 import { Avatar } from "./Avatar";
+import { TitleBadge } from "./Ratings";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 import { SoundpadButton } from "./Soundpad";
@@ -269,6 +270,7 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
                     </span>
                     <span className="m-name">
                       {name(i)}
+                      <TitleBadge title={s?.title} short />
                       {i === me && <em> ({t("you")})</em>}
                     </span>
                     {role && (over || i !== me) && (

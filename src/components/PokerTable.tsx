@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import type { PokerView, RoomView } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
+import { TitleBadge } from "./Ratings";
 import { CardBack, CardView } from "./CardView";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
 import { SoundpadButton } from "./Soundpad";
@@ -289,6 +290,7 @@ export function PokerTable({ room, send, leave, clockOffset, voice }: Props) {
                     <div className="p-name">
                       <Avatar url={s.avatarUrl} name={s.name} bot={s.bot} size={20} />
                       <span className="name-text">{s.name}</span>
+                      <TitleBadge title={s.title} short />
                       {isSpeaking(seat) && <span className="speaking-icon" aria-label="🔊">🔊</span>}
                     </div>
                     <div className="p-stack">

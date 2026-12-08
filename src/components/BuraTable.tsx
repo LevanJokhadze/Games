@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import type { BuraAnswer, BuraPlay, BuraRound, BuraView, Card, RoomView, Suit } from "../types";
 import type { Voice } from "../voice";
 import { Avatar } from "./Avatar";
+import { GameRatingChange, TitleBadge } from "./Ratings";
 import { CardBack, CardView, RANK_LABEL, SUIT_SYMBOL, SuitBadge } from "./CardView";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
 import { SoundpadButton } from "./Soundpad";
@@ -425,6 +426,7 @@ function BuraBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, s
           {!compact && <Avatar url={s?.avatarUrl} name={s?.name ?? "?"} bot={s?.bot} size={22} />}
           {g.dealer === seat && <span className="dealer-chip" title={t("dealer")}>D</span>}
           <span className="name-text">{s?.name ?? "—"}</span>
+          <TitleBadge title={s?.title} short />
           {speaking && <span className="speaking-icon" aria-label="🔊">🔊</span>}
         </div>
         {partner && <div className="partner-tag">{t("partner")}</div>}
@@ -562,12 +564,7 @@ function BuraGameOver({ room, send, leave, openRounds, openMatch }: { room: Room
               <span className="name-link">{name(s)}</span>
               <strong>{g.match[s % 2]}</strong>
               <span className="rating-cell">
-                {c && (
-                  <>
-                    <span className="muted small">{c.after}</span>
-                    <span className={`delta ${c.delta > 0 ? "pos" : c.delta < 0 ? "neg" : ""}`}>{c.delta > 0 ? `+${c.delta}` : c.delta}</span>
-                  </>
-                )}
+                {c && <GameRatingChange c={c} />}
               </span>
             </li>
           );

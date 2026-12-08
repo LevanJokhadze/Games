@@ -7,6 +7,7 @@ import { Rules } from "./Rules";
 import type { Voice } from "../voice";
 import { onPremium } from "../premium";
 import { Avatar } from "./Avatar";
+import { GameRatingChange, TitleBadge } from "./Ratings";
 import { ChatSheet, VoiceControl, sysText } from "./Chat";
 import { SoundpadButton } from "./Soundpad";
 import { Scoreboard, teamTotals } from "./Scoreboard";
@@ -414,6 +415,7 @@ function PlayerBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact,
           {!compact && <Avatar url={s?.avatarUrl} name={s?.name ?? "?"} bot={s?.bot} size={22} />}
           {g.dealer === seat && <span className="dealer-chip" title={t("dealer")}>D</span>}
           <span className="name-text">{s?.name ?? "—"}</span>
+          <TitleBadge title={s?.title} short />
           {speaking && <span className="speaking-icon" aria-label="🔊">🔊</span>}
         </div>
         {premium && <div className="premium-tag" title={t("onPremium")}>★ {t("premium")}</div>}
@@ -590,12 +592,7 @@ function GameOver({ room, send, leave, openScores, openMatch }: { room: RoomView
               <span className="name-link">{name(s)}</span>
               <strong>{pts(g.totals[s])}</strong>
               <span className="rating-cell">
-                {c && (
-                  <>
-                    <span className="muted small">{c.after}</span>
-                    <span className={`delta ${c.delta > 0 ? "pos" : c.delta < 0 ? "neg" : ""}`}>{c.delta > 0 ? `+${c.delta}` : c.delta}</span>
-                  </>
-                )}
+                {c && <GameRatingChange c={c} />}
               </span>
             </li>
           );
