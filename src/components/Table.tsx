@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "../i18n";
 import type { Card, GameView, JokerMode, Play, RoomView, Suit } from "../types";
 import { CardBack, CardView, SUIT_SYMBOL, SuitBadge, isRed } from "./CardView";
@@ -13,6 +13,11 @@ import { Scoreboard, teamTotals } from "./Scoreboard";
 import { bidBalance, bidText, fillNeeded, pts } from "../points";
 import { play as playSound } from "../sound";
 import { SoundToggle } from "./SoundToggle";
+import type { Anchor, CameraView, SceneSeat } from "./JokerScene";
+import { useGarageMusic, useGarageMusicPlayer } from "../joker3d/music";
+
+// The 3D table is its own chunk (three.js + the garage): it loads only when someone opens it.
+const JokerScene = lazy(() => import("./JokerScene").then((x) => ({ default: x.JokerScene })));
 
 interface Props {
   room: RoomView;
@@ -52,6 +57,26 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
   const [showScores, setShowScores] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
+  const [view3d, setView3d] = use3dView();
+  const [cam, setCam] = useState<CameraView>("table");
+  const [anchors, setAnchors] = useState<Anchor[] | null>(null);
+  // Phones held sideways: the 3D room runs on behind your hand, so the camera frames the part above it.
+  const meRef = useRef<HTMLElement>(null);
+  const [meInset, setMeInset] = useState(0);
+  useLayoutEffect(() => {
+    const el = meRef.current;
+    if (!el || !view3d) return;
+    const short = window.matchMedia("(max-height: 500px) and (orientation: landscape)");
+    const measure = () => setMeInset(short.matches ? el.offsetHeight : 0);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    short.addEventListener("change", measure);
+    return () => {
+      ro.disconnect();
+      short.removeEventListener("change", measure);
+    };
+  }, [view3d]);
 
   // Chat: unread count on the button and a short bubble for new messages.
   const myName = room.people.find((p) => p.peer === room.peer)?.name;
@@ -135,6 +160,17 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
   const holding = !!held && g.trick.length === 0;
   const playable = new Set(myTurn && g.phase === "playing" && !holding ? g.legalCards : []);
 
+  const anyoneTalking = room.people.some((p) => voice.speaking.has(p.peer));
+  const sceneSeats: SceneSeat[] = [0, 1, 2, 3].map((r) => {
+    const seat = (me + r) % 4;
+    return {
+      name: room.seats[seat]?.name ?? "",
+      cards: g.handCounts[seat] ?? 0,
+      took: g.took[seat] ?? 0,
+      speaking: isSpeaking(seat),
+    };
+  });
+
   const play = (card: Card) => {
     if (!playable.has(card.id)) return;
     if (card.joker) {
@@ -184,7 +220,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
   })();
 
   return (
-    <main className="table-screen">
+    <main className={`table-screen ${view3d ? "three" : ""}`}>
       <header className="topbar">
         <button className="icon-btn" onClick={leave} aria-label={t("leave")}>✕</button>
         <div className="deal-info">
@@ -213,8 +249,34 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
         <button className="icon-btn" onClick={() => setShowRules(true)} aria-label={t("rules")}>?</button>
       </header>
       <ScoreStrip room={room} onOpen={() => setShowScores(true)} />
+        {view3d && (
+          <>
+            <div className="j3d-layer" aria-hidden>
+            <Suspense fallback={<div className="j3d" />}>
+              <JokerScene
+                seats={sceneSeats}
+                showMe={room.you === null}
+                turn={g.phase === "gameOver" ? null : rel(g.turn)}
+                dealer={rel(g.dealer)}
+                trump={g.trump}
+                trumpCard={g.trumpCard}
+                trumpPending={g.phase === "trump"}
+                plays={showing.plays.map((p) => ({ rel: rel(p.seat), play: p }))}
+                winner={showing.winner === null ? null : rel(showing.winner)}
+                sweep={!peeking}
+                view={cam}
+                onAnchors={setAnchors}
+                onFail={() => setView3d(false)}
+                inset={meInset}
+              />
+            </Suspense>
+            </div>
+            <GarageMusic duck={anyoneTalking} />
+          </>
+        )}
 
-      <div className="felt">
+      <div className={`felt ${view3d ? "three" : ""}`}>
+        <ViewControls view3d={view3d} setView3d={setView3d} cam={cam} setCam={setCam} />
         {bubble && (
           <button className={`chat-bubble ${bubble.sys ? `sys sys-${bubble.sys}` : ""}`} onClick={() => setShowChat(true)}>
             <span className="bubble-text">{bubble.sys ? bubble.text : <><strong>{bubble.name}:</strong> {bubble.text}</>}</span>
@@ -236,6 +298,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
               timerMax={timerMax}
               warn={warn && g.turn === seat}
               speaking={isSpeaking(seat)}
+              anchor={view3d && !meInset ? anchors?.[r] ?? null : null}
             />
           );
         })}
@@ -254,7 +317,15 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
         )}
 
         <div className={`trick ${peeking ? "peek" : ""}`}>
-          {showing.plays.map((p) => (
+          {/* In 3D the cards are on the table in the scene; only the joker's call is shown here. */}
+          {view3d && showing.plays.map((p) =>
+            p.card.joker && p.joker ? (
+              <div key={p.card.id} className={`trick-card j3d-call pos-${POS[rel(p.seat)]}`}>
+                <JokerCaption mode={p.joker} />
+              </div>
+            ) : null,
+          )}
+          {!view3d && showing.plays.map((p) => (
             <div key={p.card.id} className={`trick-card pos-${POS[rel(p.seat)]} ${showing.winner === p.seat ? "winner" : ""} ${showing.winner !== null && showing.winner !== p.seat ? "loser" : ""}`}>
               <CardView card={p.card} size="md" />
               {p.card.joker && p.joker && <JokerCaption mode={p.joker} />}
@@ -263,7 +334,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
         </div>
       </div>
 
-      <section className="me-area">
+      <section className="me-area" ref={meRef}>
         {myKickAt ? (
           <div className="afk-panel" role="alert">
             <div className="afk-text">
@@ -390,7 +461,7 @@ function useTableSounds(room: RoomView, myTurn: boolean, lastKey: string) {
   }, [dealKey, g.trick.length, lastKey, bids, myTurn, warn, lastChat?.at, over, premiumPulkas]);
 }
 
-function PlayerBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, speaking }: { pos: string; room: RoomView; seat: number; timer: number | null; timerMax?: number; warn?: boolean; compact?: boolean; speaking?: boolean }) {
+function PlayerBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, speaking, anchor }: { pos: string; room: RoomView; seat: number; timer: number | null; timerMax?: number; warn?: boolean; compact?: boolean; speaking?: boolean; anchor?: Anchor | null }) {
   const { t } = useI18n();
   const g = room.game as GameView;
   const s = room.seats[seat];
@@ -401,8 +472,11 @@ function PlayerBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact,
   const premium = onPremium(g, seat);
   const partner = pairs && room.you !== null && seat === (room.you + 2) % 4;
   return (
-    <div className={`badge badge-${pos} ${active ? "active" : ""} ${compact ? "compact" : ""} ${s && !s.connected ? "offline" : ""} ${pairs ? `team-${seat % 2}` : ""} ${premium ? "on-premium" : ""} ${speaking ? "speaking" : ""} ${warn ? "warn" : ""} ${s?.afkKickAt ? "afk" : ""} ${s?.left ? "left" : ""}`}>
-      {!compact && (
+    <div
+      className={`badge badge-${pos} ${active ? "active" : ""} ${compact ? "compact" : ""} ${s && !s.connected ? "offline" : ""} ${pairs ? `team-${seat % 2}` : ""} ${premium ? "on-premium" : ""} ${speaking ? "speaking" : ""} ${warn ? "warn" : ""} ${s?.afkKickAt ? "afk" : ""} ${s?.left ? "left" : ""} ${anchor ? "anchored" : ""}`}
+      style={anchor ? { left: anchor.x, top: anchor.y } : undefined}
+    >
+      {!compact && !anchor && (
         <div className="badge-cards" aria-label={`${count} ${t("cards")}`}>
           {Array.from({ length: Math.min(count, 9) }, (_, i) => (
             <CardBack key={i} style={{ marginLeft: i === 0 ? 0 : undefined }} />
@@ -611,5 +685,77 @@ function GameOver({ room, send, leave, openScores, openMatch }: { room: RoomView
         <button className="btn btn-ghost" onClick={leave}>{t("backHome")}</button>
       </div>
     </Modal>
+  );
+}
+
+// ---------- 3D table switch, camera and music ----------
+const VIEW_KEY = "joker.view3d";
+const viewListeners = new Set<() => void>();
+let view3dPref = (() => {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v) return v === "on";
+  } catch {
+    /* ignore */
+  }
+  // First visit: 3D where the device can draw it.
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+})();
+
+function use3dView(): [boolean, (v: boolean) => void] {
+  const v = useSyncExternalStore(
+    (fn) => {
+      viewListeners.add(fn);
+      return () => viewListeners.delete(fn);
+    },
+    () => view3dPref,
+  );
+  return [
+    v,
+    (next: boolean) => {
+      view3dPref = next;
+      try {
+        localStorage.setItem(VIEW_KEY, next ? "on" : "off");
+      } catch {
+        /* ignore */
+      }
+      viewListeners.forEach((fn) => fn());
+    },
+  ];
+}
+
+function GarageMusic({ duck }: { duck: boolean }) {
+  useGarageMusicPlayer(duck);
+  return null;
+}
+
+const CAMS: CameraView[] = ["table", "seat", "top"];
+const CAM_KEY = { table: "camTable", seat: "camSeat", top: "camTop" } as const;
+
+function ViewControls({ view3d, setView3d, cam, setCam }: { view3d: boolean; setView3d: (v: boolean) => void; cam: CameraView; setCam: (c: CameraView) => void }) {
+  const { t } = useI18n();
+  const [music, setMusic] = useGarageMusic();
+  const next = CAMS[(CAMS.indexOf(cam) + 1) % CAMS.length];
+  return (
+    <div className="view-ctl">
+      <button className={`icon-btn view-3d ${view3d ? "on" : ""}`} onClick={() => setView3d(!view3d)} aria-pressed={view3d} aria-label={view3d ? t("view2d") : t("view3d")} title={view3d ? t("view2d") : t("view3d")}>
+        {view3d ? "2D" : "3D"}
+      </button>
+      {view3d && (
+        <>
+          <button className="icon-btn" onClick={() => setCam(next)} aria-label={`${t("camView")}: ${t(CAM_KEY[next])}`} title={`${t("camView")}: ${t(CAM_KEY[next])}`}>
+            🎥
+          </button>
+          <button className={`icon-btn ${music ? "on" : "off"}`} onClick={() => setMusic(!music)} aria-pressed={music} aria-label={t("garageMusic")} title={t("garageMusic")}>
+            📻
+          </button>
+        </>
+      )}
+    </div>
   );
 }
