@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { MT, ROLE_ICON, phaseKey, roleDescKey, roleKey, useMafiaT } from "../mafia-i18n";
 import { play as playSound } from "../sound";
+import { narrate, useMafiaMusic, useMafiaMusicPlayer, type NarratorLine } from "../mafia-audio";
 import type { MafiaEvent, MafiaRole, MafiaView, RoomView } from "../types";
 import { voiceSupported, type Voice } from "../voice";
 import { Avatar } from "./Avatar";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 import { SoundpadButton } from "./Soundpad";
+import type { SeatLook } from "./MafiaScene";
+
+const MafiaScene = lazy(() => import("./MafiaScene").then((x) => ({ default: x.MafiaScene })));
 
 interface Props {
   room: RoomView;
@@ -19,6 +23,17 @@ interface Props {
 
 const isMafia = (r: MafiaRole | null) => r === "don" || r === "mafia";
 const SPEAK_PHASES = new Set(["speech", "defense", "lastWill"]);
+/** The narrator's line when a phase starts (speech and dawn are picked in the table). */
+const PHASE_LINE: Partial<Record<MafiaView["phase"], NarratorLine>> = {
+  nightMafia: "nightMafia",
+  nightDetective: "nightDetective",
+  nightDoctor: "nightDoctor",
+  nightDon: "nightDon",
+  lastWill: "lastWill",
+  discussion: "discussion",
+  defense: "defense",
+  vote: "vote",
+};
 
 function useNow(ms = 250) {
   const [now, setNow] = useState(Date.now());
@@ -43,9 +58,10 @@ export function mafiaCanTalk(g: MafiaView, seat: number | null, serverNow: numbe
 type Pick = "nominate" | "vote" | "kill" | "check" | "heal" | "donCheck" | null;
 
 export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const m = useMafiaT();
   const g = room.game as MafiaView;
+  const [music, setMusic] = useMafiaMusic();
   const me = room.you;
   const now = useNow();
   const serverNow = now + clockOffset;
@@ -99,6 +115,9 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
     prevPhase.current = g.phase;
     if (p === g.phase) return;
     setSelected(null);
+    const say = PHASE_LINE[g.phase];
+    if (g.phase === "speech") narrate(g.day === 1 ? "day1" : "speech", lang);
+    else if (say) narrate(say, lang);
     if (g.phase === "nightMafia") {
       playSound("night");
       setBanner({ key: `n${g.day}`, title: m("night", { n: g.day + 1 }), sub: m("sleep"), kind: "night" });
@@ -107,7 +126,9 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
       const killed = ev?.kind === "killed";
       playSound(killed ? "death" : "dawn");
       setBanner({ key: `d${g.day}`, title: m("dawnTitle"), sub: killed ? m("killed", { name: name(ev!.seat!) }) : m("quiet"), kind: killed ? "death" : "dawn" });
+      narrate(killed ? "dawnKilled" : "dawnQuiet", lang);
     } else if (g.phase === "gameOver") {
+      narrate(g.winner === "mafia" ? "mafiaWins" : "townWins", lang);
       playSound(me !== null && g.winner && isMafia(g.roles[me]) === (g.winner === "mafia") ? "win" : "death");
     } else if (myTurn) playSound("turn");
   }, [g.phase, g.speaker]);
@@ -115,7 +136,10 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
     const fresh = g.log.slice(prevLog.current);
     prevLog.current = g.log.length;
     for (const e of fresh) {
+      if (e.kind === "tie") narrate("tie", lang);
+      else if (e.kind === "noElimination") narrate("noElimination", lang);
       if (e.kind === "eliminated" || e.kind === "foulOut") {
+        if (e.kind === "eliminated") narrate("eliminated", lang);
         playSound("death");
         setBanner({ key: `e${g.log.length}`, title: name(e.seat!), sub: evText(m, e, name), kind: "death" });
       } else if (e.kind === "foul") playSound("warn");
@@ -126,6 +150,12 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
     const id = setTimeout(() => setBanner(null), banner.kind === "night" ? 2600 : 3800);
     return () => clearTimeout(id);
   }, [banner?.key]);
+
+  // The narrator opens the game; the music follows day and night and steps back while people talk.
+  useEffect(() => {
+    if (g.phase === "intro") narrate("intro", lang);
+  }, []);
+  useMafiaMusicPlayer(g.night || g.phase === "intro", voice.speaking.size > 0);
 
   // ----- What I can pick right now -----
   const pick: Pick = (() => {
@@ -191,6 +221,98 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
   const aliveCount = g.alive.filter(Boolean).length;
   const secs = Math.ceil(left / 1000);
 
+  // The name plate over each figure (and over your own card).
+  const label = (i: number) => {
+    const s = room.seats[i];
+    const role = g.roles[i];
+    const dead = !g.alive[i];
+    const speaker = g.speaker === i && (SPEAK_PHASES.has(g.phase) || g.phase === "nominate");
+    const nomIdx = g.nominees.indexOf(i);
+    const chk = checkOf(i);
+    const partnerPicks = g.mafiaPicks ? g.mafiaPicks.map((p, k) => (p === i ? k : -1)).filter((k) => k >= 0) : [];
+    const can = pickable(i);
+    const talking = isSpeaking(i) || (g.talkUntil[i] > serverNow && !dead && !night);
+    return (
+      <button
+        className={[
+          "m-plate",
+          dead ? "dead" : "",
+          speaker ? "speaker" : "",
+          talking ? "talking" : "",
+          i === me ? "me" : "",
+          can ? "can" : "",
+          selected === i || (pick === "vote" && g.myVote === i) || (pick === "kill" && myPickNow === i) ? "sel" : "",
+          nomIdx >= 0 ? "nominee" : "",
+          partnerPicks.length ? "targeted" : "",
+          isMafia(role) && !over && i !== me ? "partner" : "",
+        ].join(" ")}
+        disabled={!can}
+        onClick={() => tap(i)}
+        aria-label={name(i)}
+      >
+        <span className="m-plate-row">
+          <span className="m-plate-av">
+            <Avatar url={s?.avatarUrl} name={name(i)} bot={s?.bot} size={22} />
+          </span>
+          <span className="m-plate-name">
+            <b>{i + 1}</b> {name(i)}
+            {i === me && <em> ({t("you")})</em>}
+          </span>
+          {dead && <span aria-hidden>💀</span>}
+        </span>
+        <span className="m-plate-row small">
+          {g.fouls[i] > 0 && (
+            <span className="m-fouls" aria-label={`${g.fouls[i]} / 4`}>
+              {[0, 1, 2, 3].map((k) => (
+                <i key={k} className={k < g.fouls[i] ? "on" : ""} />
+              ))}
+            </span>
+          )}
+          {role && (over || i !== me) && (
+            <span className={`m-role-tag ${isMafia(role) ? "red" : ""}`}>
+              {ROLE_ICON[role]} {m(roleKey(role))}
+            </span>
+          )}
+          {nomIdx >= 0 && <span className="m-nom">⚖ {nomIdx + 1}</span>}
+          {g.answered?.[i] && !dead && <span className="m-ok" aria-hidden>✓</span>}
+          {chk && (
+            <span className={`m-stamp ${chk.hit ? "hit" : ""}`}>
+              {g.myRole === "don" ? (chk.hit ? m("r_detective") : "✗") : chk.hit ? m("r_mafia") : "✓"}
+            </span>
+          )}
+          {g.healHistory.includes(i) && <span className="m-healed">💉</span>}
+          {partnerPicks.length > 0 && (
+            <span className="m-aim">🎯 {partnerPicks.map((k) => (k === me ? t("you") : m(roleKey(g.roles[k] ?? "mafia")))).join(", ")}</span>
+          )}
+          {!s?.connected && !s?.bot && <span className="m-offline">{t("offline")}</span>}
+        </span>
+      </button>
+    );
+  };
+
+  const looks: SeatLook[] = room.seats.map((_, i) => {
+    const role = g.roles[i];
+    const dead = !g.alive[i];
+    const visibleRole = role && (over || i === me || (isMafia(role) && isMafia(g.myRole))) ? role : null;
+    const awakeSeat =
+      !night ||
+      over ||
+      g.phase === "intro" ||
+      (awake && g.phase === "nightMafia" && isMafia(role)) ||
+      (awake && g.phase !== "nightMafia" && i === me);
+    return {
+      alive: !dead,
+      role: visibleRole,
+      awake: awakeSeat,
+      speaker: g.speaker === i && (SPEAK_PHASES.has(g.phase) || g.phase === "nominate"),
+      talking: isSpeaking(i) || (g.talkUntil[i] > serverNow && !dead && !night),
+      can: pickable(i),
+      selected: selected === i || (pick === "vote" && g.myVote === i) || (pick === "kill" && myPickNow === i),
+      targeted: !!g.mafiaPicks && g.mafiaPicks.some((p) => p === i),
+      nominee: g.nominees.includes(i),
+    };
+  });
+
   return (
     <main className={`table-screen mafia ${night ? "m-night" : "m-day"} ${awake ? "" : "m-asleep"} ${over ? "m-over" : ""}`}>
       <header className="topbar m-topbar">
@@ -205,6 +327,9 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
             {ROLE_ICON[g.myRole]} <span className="hide-narrow">{m(roleKey(g.myRole))}</span>
           </span>
         )}
+        <button className={`icon-btn m-music ${music ? "" : "off"}`} onClick={() => setMusic(!music)} aria-pressed={music} aria-label={m("music")} title={m("music")}>
+          🎵
+        </button>
         <SoundpadButton />
         <button className="icon-btn" onClick={() => setShowLog(true)} aria-label={m("log")}>📜</button>
         <button className="icon-btn" onClick={() => setShowRules(true)} aria-label={t("rules")}>?</button>
@@ -221,84 +346,28 @@ export function MafiaTable({ room, send, leave, clockOffset, voice }: Props) {
         )}
       </section>
 
-      <div className="m-city">
+      <div className={`m-city ${awake ? "" : "asleep"}`}>
+        <Suspense fallback={<div className="m-scene" />}>
+          <MafiaScene
+            n={g.n}
+            me={me}
+            seats={looks}
+            mood={over ? "over" : night ? "night" : "day"}
+            dark={!awake}
+            roleLabel={(r) => m(roleKey(r))}
+            myName={me !== null ? name(me) : ""}
+            onTap={tap}
+            renderLabel={label}
+          />
+        </Suspense>
         {g.phase === "intro" && g.myRole ? (
           <IntroCard g={g} m={m} name={name} />
         ) : !awake ? (
           <div className="m-sleep">
-            <div className="m-moon" aria-hidden />
             <p className="m-sleep-text">{m("sleep")}</p>
             <p className="m-sleep-sub">{m(phaseKey(g.phase, g.day))}</p>
           </div>
-        ) : (
-          <ul className={`m-grid n${g.n}`}>
-            {room.seats.map((s, i) => {
-              const role = g.roles[i];
-              const dead = !g.alive[i];
-              const speaker = g.speaker === i && (SPEAK_PHASES.has(g.phase) || g.phase === "nominate");
-              const nomIdx = g.nominees.indexOf(i);
-              const chk = checkOf(i);
-              const partnerPicks = g.mafiaPicks
-                ? g.mafiaPicks.map((p, k) => (p === i ? k : -1)).filter((k) => k >= 0)
-                : [];
-              const can = pickable(i);
-              const talking = isSpeaking(i) || (g.talkUntil[i] > serverNow && !dead && !night);
-              return (
-                <li key={i}>
-                  <button
-                    className={[
-                      "m-tile",
-                      dead ? "dead" : "",
-                      speaker ? "speaker" : "",
-                      talking ? "talking" : "",
-                      i === me ? "me" : "",
-                      can ? "can" : "",
-                      selected === i || (pick === "vote" && g.myVote === i) || (pick === "kill" && myPickNow === i) ? "sel" : "",
-                      nomIdx >= 0 ? "nominee" : "",
-                      partnerPicks.length ? "targeted" : "",
-                      isMafia(role) && !over && i !== me ? "partner" : "",
-                    ].join(" ")}
-                    disabled={!can}
-                    onClick={() => tap(i)}
-                    aria-label={name(i)}
-                  >
-                    <span className="m-seat-no">{i + 1}</span>
-                    <span className="m-avatar">
-                      <Avatar url={s?.avatarUrl} name={name(i)} bot={s?.bot} size={40} />
-                      {dead && <span className="m-skull" aria-hidden>💀</span>}
-                    </span>
-                    <span className="m-name">
-                      {name(i)}
-                      {i === me && <em> ({t("you")})</em>}
-                    </span>
-                    {role && (over || i !== me) && (
-                      <span className={`m-role-tag ${isMafia(role) ? "red" : ""}`}>
-                        {ROLE_ICON[role]} {m(roleKey(role))}
-                      </span>
-                    )}
-                    <span className="m-fouls" aria-label={`${g.fouls[i]} / 4`}>
-                      {[0, 1, 2, 3].map((k) => (
-                        <i key={k} className={k < g.fouls[i] ? "on" : ""} />
-                      ))}
-                    </span>
-                    {nomIdx >= 0 && <span className="m-nom">⚖ {nomIdx + 1}</span>}
-                    {g.answered?.[i] && !dead && <span className="m-ok" aria-hidden>✓</span>}
-                    {chk && (
-                      <span className={`m-stamp ${chk.hit ? "hit" : ""}`}>
-                        {g.myRole === "don" ? (chk.hit ? m("r_detective") : "✗") : chk.hit ? m("r_mafia") : "✓"}
-                      </span>
-                    )}
-                    {g.healHistory.includes(i) && <span className="m-healed">💉 {m("healedTag")}</span>}
-                    {partnerPicks.length > 0 && (
-                      <span className="m-aim">🎯 {partnerPicks.map((k) => (k === me ? t("you") : m(roleKey(g.roles[k] ?? "mafia")))).join(", ")}</span>
-                    )}
-                    {!s?.connected && !s?.bot && <span className="m-offline">{t("offline")}</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        ) : null}
       </div>
 
       <section className="me-area m-me">

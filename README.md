@@ -52,6 +52,14 @@ drawn with CSS and inline SVG (the jokers are an original jester drawing, `src/c
   pressing talk or B out of turn asks whether to take a foul (15 s of mic). Night 1 flips your role card.
   Table: `src/components/MafiaTable.tsx`, strings: `src/mafia-i18n.ts`, rules: `mafiaRules` in `src/i18n.ts`.
   Needs the GamesBack version with Mafia (merge both together).
+  The room is 3D (`src/components/MafiaScene.tsx`, three.js, loaded only in Mafia rooms): a round table under
+  one lamp, a figure on every chair, a card in front of each player (yours face up at the near edge). Name
+  plates are HTML laid over the figures; tap a plate or a figure to pick. Night dims the lamp to red and bows
+  the heads of everyone not awake. Without WebGL the plates show as a plain grid.
+  Sound (`src/mafia-audio.ts`): an original theme made for this game (`public/sounds/mafia/theme-day.m4a`,
+  `theme-night.m4a`, synthesized, no outside music) with its own 🎵 switch, softer while someone talks; the
+  narrator's line for each phase in Georgian and English (`public/sounds/mafia/{ka,en}/*.m4a`, made with the
+  open Piper voices ka_GE-natia and en_GB-alan). Replace any line by dropping in a file with the same name.
 - **Score sheet for games played in person** (`#/sheet/new`, `src/components/Sheet.tsx`): pick the
   four players from registered accounts (search or "you've played with"), seating order, who deals
   first, game type, khishti and pairs. Each deal: tap what everyone said (dealer's forbidden number
