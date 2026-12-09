@@ -11,10 +11,11 @@ import { GAMES, gameLabel } from "./Home";
 /** "1 Don, 1 mafia, detective, doctor, 2 civilians" for a table of n (same split as the server). */
 function mafiaRoleList(n: number, lang: "ka" | "en"): string {
   const mafia = n >= 12 ? 3 : n >= 9 ? 2 : 1;
-  const civ = n - mafia - 3;
+  const maniac = n >= 10;
+  const civ = n - mafia - 3 - (maniac ? 1 : 0);
   return lang === "ka"
-    ? `დონი, ${mafia} მაფია, დეტექტივი, ექიმი, ${civ} მშვიდობიანი`
-    : `the Don, ${mafia} mafia, a detective, a doctor, ${civ} civilians`;
+    ? `დონი, ${mafia} მაფია, ${maniac ? "მანიაკი, " : ""}დეტექტივი, ექიმი, ${civ} მშვიდობიანი`
+    : `the Don, ${mafia} mafia, ${maniac ? "a maniac, " : ""}a detective, a doctor, ${civ} civilians`;
 }
 
 interface Props {

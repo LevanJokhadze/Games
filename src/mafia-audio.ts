@@ -8,21 +8,23 @@ export type NarratorLine =
   | "intro"
   | "day1"
   | "nightMafia"
+  | "nightDon"
+  | "nightManiac"
   | "nightDetective"
   | "nightDoctor"
-  | "nightDon"
   | "dawnKilled"
   | "dawnQuiet"
   | "lastWill"
-  | "discussion"
   | "speech"
   | "defense"
   | "vote"
   | "tie"
   | "eliminated"
   | "noElimination"
+  | "evict"
   | "townWins"
-  | "mafiaWins";
+  | "mafiaWins"
+  | "maniacWins";
 
 const MUSIC_KEY = "joker.mafiaMusic";
 const MUSIC_VOL = 0.24;

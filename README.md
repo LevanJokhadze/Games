@@ -59,7 +59,11 @@ drawn with CSS and inline SVG (the jokers are an original jester drawing, `src/c
   Sound (`src/mafia-audio.ts`): an original theme made for this game (`public/sounds/mafia/theme-day.m4a`,
   `theme-night.m4a`, synthesized, no outside music) with its own 🎵 switch, softer while someone talks; the
   narrator's line for each phase in Georgian and English (`public/sounds/mafia/{ka,en}/*.m4a`, made with the
-  open Piper voices ka_GE-natia and en_GB-alan). Replace any line by dropping in a file with the same name.
+  open Piper voices ka_GE-natia and en_GB-alan; wording follows the host of the Georgian YouTube show the
+  rules come from). Replace any line by dropping in a file with the same name.
+  Rules follow that show: from 10 players a maniac (🔪, his own night turn after the Don, sleeps the first
+  night), night order mafia, Don, maniac, detective, doctor, up to two deaths a night, no open talk, 30 s
+  defences, a missing vote goes to the last candidate, and a second tie asks "should all of them leave?".
 - **Score sheet for games played in person** (`#/sheet/new`, `src/components/Sheet.tsx`): pick the
   four players from registered accounts (search or "you've played with"), seating order, who deals
   first, game type, khishti and pairs. Each deal: tap what everyone said (dealer's forbidden number

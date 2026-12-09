@@ -414,7 +414,8 @@ export interface BgView {
 
 // ---------- Mafia (6-12 players, voice) ----------
 
-export type MafiaRole = "don" | "mafia" | "detective" | "doctor" | "civilian";
+export type MafiaRole = "don" | "mafia" | "maniac" | "detective" | "doctor" | "civilian";
+export type MafiaWinner = "town" | "mafia" | "maniac";
 
 export type MafiaPhase =
   | "intro"
@@ -426,20 +427,25 @@ export type MafiaPhase =
   | "reask"
   | "defense"
   | "vote"
+  | "evict"
   | "nightMafia"
+  | "nightDon"
+  | "nightManiac"
   | "nightDetective"
   | "nightDoctor"
-  | "nightDon"
   | "gameOver";
 
 export interface MafiaEvent {
   day: number;
-  kind: "killed" | "quiet" | "nominated" | "noCandidates" | "votes" | "tie" | "noElimination" | "eliminated" | "foul" | "foulOut" | "win";
+  kind: "killed" | "quiet" | "nominated" | "noCandidates" | "votes" | "tie" | "noElimination" | "evictVote" | "eliminated" | "foul" | "foulOut" | "win";
   seat?: number;
   by?: number;
   votes?: { seat: number; n: number }[];
   fouls?: number;
-  winner?: "town" | "mafia";
+  winner?: MafiaWinner;
+  /** evictVote: how many said yes, and how many were needed. */
+  yes?: number;
+  need?: number;
 }
 
 export interface MafiaCheck {
@@ -468,6 +474,9 @@ export interface MafiaView {
   decided: boolean;
   answered: boolean[] | null;
   myVote: number | null;
+  /** evict ("should all of them leave?"): my answer once given, and the yes votes needed. */
+  myEvict: boolean | null;
+  evictNeed: number;
   tieRound: boolean;
   mafiaPicks: (number | null)[] | null;
   mafiaLocked: boolean[] | null;
@@ -477,6 +486,6 @@ export interface MafiaView {
   canTalk: boolean[];
   night: boolean;
   log: MafiaEvent[];
-  winner: "town" | "mafia" | null;
+  winner: MafiaWinner | null;
   durations: { foul: number };
 }
