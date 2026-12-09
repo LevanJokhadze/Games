@@ -4915,3 +4915,209 @@ select {
 .trump-name.red {
   color: #ff6b6b;
 }
+
+/* ---------- Mafia: the 3D room ---------- */
+.table-screen.mafia .m-city {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.m-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #070203;
+}
+.m-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.m-scene-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.7) 100%);
+}
+.m-city.asleep .m-scene-vignette {
+  background: radial-gradient(ellipse at 50% 45%, rgba(20, 0, 4, 0.35) 30%, rgba(0, 0, 0, 0.85) 100%);
+}
+.m-scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+.m-label-pos {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 2;
+  pointer-events: none;
+}
+.m-label-pos.mine {
+  transform: translate(-50%, 0);
+}
+.m-plate {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 118px;
+  padding: 3px 7px 3px 3px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 3, 5, 0.78);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.15s, opacity 0.4s;
+}
+.m-plate:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.m-plate-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.m-plate-row.small {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 5px;
+}
+.m-plate-row.small:empty {
+  display: none;
+}
+.m-plate-av {
+  flex: none;
+  display: grid;
+  border-radius: 50%;
+}
+.m-plate-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.m-plate-name b {
+  color: var(--m-gold);
+  font-weight: 900;
+}
+.m-plate-name em {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 500;
+}
+.m-plate .m-nom,
+.m-plate .m-ok,
+.m-plate .m-stamp {
+  position: static;
+  transform: none;
+}
+.m-plate .m-stamp {
+  padding: 0 5px;
+  font-size: 0.62rem;
+  border-width: 1px;
+}
+.m-plate .m-role-tag {
+  font-size: 0.62rem;
+}
+.m-plate.can {
+  cursor: pointer;
+  border-color: rgba(255, 90, 100, 0.7);
+  box-shadow: 0 0 0 2px rgba(255, 60, 70, 0.25), 0 0 14px rgba(255, 40, 50, 0.35);
+  animation: m-plate-pulse 1.6s ease-in-out infinite;
+}
+.m-plate.can:active {
+  transform: scale(0.95);
+}
+.m-plate.sel {
+  border-color: #ff3040;
+  background: rgba(90, 6, 14, 0.92);
+  box-shadow: 0 0 0 2px #ff3040, 0 0 22px rgba(255, 40, 50, 0.7);
+  animation: none;
+}
+.m-plate.speaker {
+  border-color: var(--m-gold);
+  box-shadow: 0 0 0 2px rgba(231, 196, 106, 0.55), 0 0 18px rgba(231, 196, 106, 0.4);
+}
+.m-plate.talking .m-plate-av {
+  box-shadow: 0 0 0 2px #6ee7a0, 0 0 10px rgba(110, 231, 160, 0.8);
+}
+.m-plate.nominee {
+  border-color: rgba(240, 208, 128, 0.8);
+}
+.m-plate.partner {
+  border-color: rgba(200, 30, 40, 0.75);
+}
+.m-plate.dead {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.m-plate.me {
+  background: rgba(40, 6, 10, 0.85);
+}
+@keyframes m-plate-pulse {
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 60, 70, 0.45), 0 0 20px rgba(255, 40, 50, 0.6);
+  }
+}
+.m-city .m-sleep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8%;
+  height: auto;
+  min-height: 0;
+  z-index: 3;
+  pointer-events: none;
+  text-shadow: 0 2px 12px #000;
+}
+.m-city .m-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow-y: auto;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(30, 2, 6, 0.55), rgba(5, 0, 1, 0.92));
+}
+@media (max-width: 400px) {
+  .m-plate {
+    max-width: 92px;
+    font-size: 0.66rem;
+    padding: 2px 5px 2px 2px;
+  }
+}
+@media (max-height: 460px) {
+  .m-plate-row.small {
+    display: none;
+  }
+  .m-plate.nominee .m-plate-row.small,
+  .m-plate.can .m-plate-row.small {
+    display: flex;
+  }
+}
+@media (max-height: 460px) {
+  .m-plate-av {
+    display: none;
+  }
+  .m-plate {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+  }
+}
+.m-music.off {
+  opacity: 0.45;
+  text-decoration: line-through;
+}

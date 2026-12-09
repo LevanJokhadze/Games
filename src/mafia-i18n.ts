@@ -104,6 +104,7 @@ const en = {
   dawnTitle: "The city wakes up",
   voteFor: "Vote: {name}",
   pick: "Kill {name}",
+  music: "Music",
 };
 
 type Dict = typeof en;
@@ -210,6 +211,7 @@ const ka: Dict = {
   dawnTitle: "ქალაქი იღვიძებს",
   voteFor: "ხმა: {name}",
   pick: "მოკვლა: {name}",
+  music: "მუსიკა",
 };
 
 const dicts = { en, ka };
