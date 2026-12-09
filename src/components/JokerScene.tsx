@@ -448,8 +448,8 @@ export function JokerScene(props: Props) {
     const keyPts = [
       [-1.32, 1.1, 0],
       [1.32, 1.1, 0],
-      [-1.12, 1.1, 0],
-      [1.12, 1.1, 0],
+      [-1.3, 1.4, 0],
+      [1.3, 1.4, 0],
       [0, 1.62, -1.2],
       [-0.6, TABLE_Y, 0.5],
       [0.6, TABLE_Y, 0.5],
@@ -478,7 +478,7 @@ export function JokerScene(props: Props) {
           camera.lookAt(target);
           camera.updateMatrixWorld();
           camera.updateProjectionMatrix();
-          // Upright phones can't fit the side players' backs: their faces are enough.
+          // Upright phones can't fit the side players' backs: their heads are enough.
           found = keyPts.every((v, i) => {
             if (i < 2 && aspect < 0.8) return true;
             // Behind the hand only your own card's spot has to show.
@@ -518,8 +518,11 @@ export function JokerScene(props: Props) {
       const h = box.clientHeight || 1;
       const pts: Anchor[] = [];
       for (let r = 0; r < 4; r++) {
-        // Side players' badges sit at head height on narrow screens, so they clear the top player's badge.
-        probe.set(SEAT_POS[r][0] * 1.08, r % 2 && w < 520 ? 1.5 : 1.72, SEAT_POS[r][1] * 1.08).project(camera);
+        // Side players' badges go a little behind their heads on narrow screens: the camera looks down
+        // steeply there, so "above" on screen means further back.
+        if (r % 2 && w < 520) probe.set(SEAT_POS[r][0] * 1.08, 1.5, -0.42);
+        else probe.set(SEAT_POS[r][0] * 1.08, 1.72, SEAT_POS[r][1] * 1.08);
+        probe.project(camera);
         // Keep the badge (about 120 x 60 px, drawn above this point) inside the box.
         const half = Math.min(62, w * 0.18);
         pts.push({ x: Math.min(w - half - 4, Math.max(half + 4, ((probe.x + 1) / 2) * w)), y: Math.min(h - live.current.inset - 4, Math.max(96, ((1 - probe.y) / 2) * h)) });
