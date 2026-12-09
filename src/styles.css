@@ -4003,6 +4003,8 @@ select {
     padding: 8px 10px;
     font-size: 0.9rem;
     flex-basis: 40%;
+  }
+}
 
 /* ---------- Mafia: dark red theme (lobby and table) ---------- */
 :root[data-game="mafia"] {
