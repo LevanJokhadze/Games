@@ -35,7 +35,7 @@ interface Props {
   renderLabel: (seat: number) => ReactNode;
 }
 
-const ROLE_GLYPH: Record<MafiaRole, string> = { don: "🎩", mafia: "🔫", detective: "🔍", doctor: "💉", civilian: "🕯️" };
+const ROLE_GLYPH: Record<MafiaRole, string> = { don: "🎩", mafia: "🔫", maniac: "🔪", detective: "🔍", doctor: "💉", civilian: "🕯️" };
 const SUITS = [0x1b1b22, 0x2a1416, 0x161d26, 0x231b14, 0x1d1d1d, 0x2b1d22, 0x14201c, 0x221626, 0x2a2420, 0x181818, 0x26161a, 0x1a1f2b];
 const SKIN = [0xe0b590, 0xc99673, 0xf0c9a6, 0xb8835e, 0xd9a882, 0xe8bf9c];
 const TABLE_Y = 0.78;
@@ -92,7 +92,7 @@ function cardTexture(role: MafiaRole | null, label: string, name: string): THREE
     x.textBaseline = "middle";
     x.fillText("🎭", 128, 180);
   } else {
-    const red = role === "don" || role === "mafia";
+    const red = role === "don" || role === "mafia" || role === "maniac";
     round();
     x.fillStyle = "#f4ead8";
     x.fill();
