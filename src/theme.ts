@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-export const BOARDS = ["felt", "ocean", "wine", "night", "wood"] as const;
-export const BACKS = ["red", "navy", "emerald", "gold"] as const;
+export const BOARDS = ["felt", "ocean", "wine", "night", "wood", "georgian"] as const;
+export const BACKS = ["red", "navy", "emerald", "gold", "georgian"] as const;
 export const DECKS = ["classic", "four", "georgian"] as const;
 
 export type Board = (typeof BOARDS)[number];
@@ -54,7 +54,7 @@ function apply(t: Theme) {
   el.dataset.back = t.back;
   el.dataset.deck = t.deck;
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors: Record<Board, string> = { felt: "#0f3d2e", ocean: "#0d2c4a", wine: "#3a0f1c", night: "#15171c", wood: "#3b2414" };
+  const colors: Record<Board, string> = { felt: "#0f3d2e", ocean: "#0d2c4a", wine: "#3a0f1c", night: "#15171c", wood: "#3b2414", georgian: "#2a0d12" };
   meta?.setAttribute("content", colors[t.board]);
 }
 

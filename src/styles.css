@@ -1,4 +1,5 @@
 :root {
+  --g-ornament-swatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' opacity='0.17'%3E%3Cg fill='none' stroke='%23d8b45a' stroke-width='1'%3E%3Cpath d='M32 2 L62 32 L32 62 L2 32Z'/%3E%3Cpath d='M32 12 L52 32 L32 52 L12 32Z' stroke-dasharray='2 3'/%3E%3C/g%3E%3Cg fill='%23d8b45a'%3E%3Cpath d='M30.5 24h3v5h5v3h-5v5h-3v-5h-5v-3h5z' transform='translate%280 1.5%29'/%3E%3Ccircle cx='32' cy='2' r='1.6'/%3E%3Ccircle cx='2' cy='32' r='1.6'/%3E%3Ccircle cx='62' cy='32' r='1.6'/%3E%3Ccircle cx='32' cy='62' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
   --felt: #13573f;
   --felt-dark: #0b3a2a;
   --bg: #0f3d2e;
@@ -1193,6 +1194,33 @@ select {
     radial-gradient(ellipse at 50% 35%, var(--felt) 0%, var(--felt-dark) 80%) fixed,
     var(--bg);
 }
+/* Georgian carpet: wine and walnut with a faint gold lattice, made for the Georgian deck. */
+:root[data-board="georgian"] {
+  --felt: #6e2330;
+  --felt-dark: #240b10;
+  --bg: #2a0d12;
+  --panel: rgba(28, 8, 12, 0.78);
+  --panel-solid: #3a1219;
+  --muted: #e8cfa6;
+}
+:root[data-board="georgian"] body {
+  background:
+    radial-gradient(ellipse at 50% 35%, transparent 0%, rgba(20, 5, 8, 0.55) 85%) fixed,
+    var(--g-ornament-swatch) center / 64px 64px repeat fixed,
+    radial-gradient(ellipse at 50% 35%, var(--felt) 0%, var(--felt-dark) 80%) fixed,
+    var(--bg);
+}
+:root[data-board="georgian"] body::before {
+  content: "";
+  position: fixed;
+  inset: 6px;
+  border: 1px solid rgba(216, 180, 90, 0.28);
+  outline: 3px double rgba(216, 180, 90, 0.18);
+  outline-offset: 3px;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 0;
+}
 
 /* ---------- Themes: card backs ---------- */
 :root[data-back="navy"] {
@@ -1208,6 +1236,12 @@ select {
   --back-b: #26262c;
   --back-c: rgba(224, 168, 0, 0.75);
   --back-border: #e0a800;
+}
+:root[data-back="georgian"] {
+  --back-a: #5a1622;
+  --back-b: #6e2330;
+  --back-c: rgba(216, 180, 90, 0.85);
+  --back-border: #c9a227;
 }
 .card-back.back-red {
   --back-a: #9b1c31;
@@ -1226,6 +1260,12 @@ select {
   --back-b: #14895f;
   --back-c: rgba(255, 255, 255, 0.18);
   --back-border: #fff;
+}
+.card-back.back-georgian {
+  --back-a: #5a1622;
+  --back-b: #6e2330;
+  --back-c: rgba(216, 180, 90, 0.85);
+  --back-border: #c9a227;
 }
 .card-back.back-gold {
   --back-a: #16161a;
@@ -1735,6 +1775,9 @@ select {
 }
 .board-night {
   background: radial-gradient(#2a2f3a, #0f1115);
+}
+.board-georgian {
+  background: var(--g-ornament-swatch) center / 32px 32px, radial-gradient(#6e2330, #240b10);
 }
 .board-wood {
   background: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 11px), radial-gradient(#8a5a32, #3b2414);
