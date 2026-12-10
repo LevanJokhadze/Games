@@ -121,10 +121,11 @@ export interface GameConfig {
   bb?: number;
   /** Backgammon: match length in points. */
   matchTo?: number;
-  /** Chip Joker: stake, khishti commission (%), number of pulkas. */
+  /** Chip Joker: stake, khishti penalty (%), number of pulkas, starting chips. */
   stake?: number;
   commission?: number;
   pulkas?: number;
+  start?: number;
 }
 
 export interface RoomView {
@@ -496,15 +497,18 @@ export interface ChipsDealResult {
   paid: number[];
   commission: number[];
   toBank: number;
-  declare?: { seat: number; n: number; amount: number; won: boolean } | null;
+  allin?: { seat: number; n: number; call: number | null; amount: number; winner: number | null } | null;
   bankPaid?: number[];
+  replay?: boolean;
+  blinds?: number;
+  fold?: number;
 }
 
 export interface ChipsView {
   kind: "chips";
-  phase: "trump" | "bidding" | "playing" | "dealOver" | "gameOver";
+  phase: "trump" | "bidding" | "playing" | "allin" | "dealOver" | "gameOver";
   stage: "main" | "final";
-  config: { stake: number; commission: number; pulkas: number };
+  config: { stake: number; commission: number; pulkas: number; start: number };
   players: number[];
   pulka: number;
   dealInPulka: number;
@@ -520,8 +524,10 @@ export interface ChipsView {
   startChips: number;
   pot: number;
   bank: number;
-  declare: { seat: number; n: number; amount: number } | null;
+  allin: { seat: number; n: number; call: number | null; amount: number } | null;
+  finalDeals: number;
   history: ChipsDealResult[];
+  champion: number | null;
   ranking: number[] | null;
   handCounts: number[];
   hand: Card[];
@@ -529,4 +535,6 @@ export interface ChipsView {
   legalBids: number[];
   forbiddenBid: number | null;
   declareRange: { min: number; max: number } | null;
+  mustAnswer: boolean;
+  forbiddenCall: number | null;
 }

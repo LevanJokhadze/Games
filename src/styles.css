@@ -5391,6 +5391,19 @@ select {
 .declare-go {
   min-height: 40px;
 }
+.answer-row {
+  margin-top: 6px;
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .declare-nums {
+    gap: 4px;
+  }
+  .declare-nums .bid-btn {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 0.95rem;
+  }
+}
 .declare-nums .bid-btn {
   min-width: 40px;
   min-height: 40px;
