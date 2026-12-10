@@ -5121,3 +5121,115 @@ select {
   opacity: 0.45;
   text-decoration: line-through;
 }
+
+/* ---------- Joker in 3D ---------- */
+.table-screen.three .felt,
+.j3d-layer {
+  grid-row: 3;
+  grid-column: 1;
+}
+.table-screen.three .me-area {
+  grid-row: 4;
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+}
+.j3d-layer {
+  position: relative;
+  min-height: 0;
+  background: #141312;
+  overflow: hidden;
+}
+.felt.three {
+  z-index: 1;
+}
+.j3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.j3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.badge.anchored {
+  transform: translate(-50%, -100%);
+  right: auto;
+  bottom: auto;
+}
+.felt.three .badge-main {
+  background: rgba(20, 17, 14, 0.78);
+  backdrop-filter: blur(3px);
+}
+.felt.three .trick {
+  pointer-events: none;
+}
+.j3d-call {
+  pointer-events: none;
+}
+.view-ctl {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.view-ctl .icon-btn {
+  background: rgba(12, 10, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--text);
+}
+.felt:not(.three) .view-ctl .view-3d {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.view-ctl .view-3d {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.view-ctl .icon-btn.off {
+  opacity: 0.6;
+}
+/* Upright phones: the 3D buttons go in a row at the bottom, beside the microphone, away from the badges. */
+@media (orientation: portrait) and (max-width: 560px) {
+  .view-ctl {
+    top: auto;
+    bottom: 8px;
+    left: 62px;
+    flex-direction: row;
+  }
+  .felt.three .badge.anchored {
+    max-width: 31vw;
+  }
+  .felt.three .badge.anchored .premium-tag {
+    display: none;
+  }
+  .felt.three .badge.anchored.on-premium .name-text::before {
+    content: "★ ";
+    color: var(--accent);
+  }
+  .felt.three .badge.anchored .badge-main {
+    min-width: 0;
+    padding: 4px 8px;
+  }
+}
+.table-screen.three .status-line {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+/* Phones held sideways: the room runs on behind your hand (the camera frames the part above it). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .view-ctl {
+    flex-direction: row;
+  }
+  .j3d-layer {
+    grid-row: 3 / 5;
+  }
+  .table-screen.three .me-area {
+    background: linear-gradient(to bottom, rgba(10, 9, 8, 0) 0, rgba(10, 9, 8, 0.55) 40%, rgba(10, 9, 8, 0.75));
+  }
+}
