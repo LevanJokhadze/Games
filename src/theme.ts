@@ -44,7 +44,21 @@ export function useDeck(): Deck {
 }
 export const getDeck = () => currentDeck;
 
+// A game can wear its own look whatever the player picked (Chip Joker is always Georgian).
+let chosen: Theme = load();
+let forced: Theme | null = null;
+export const GEORGIAN_LOOK: Theme = { board: "georgian", back: "georgian", deck: "georgian" };
+export function forceTheme(t: Theme | null) {
+  forced = t;
+  paint(forced ?? chosen);
+}
+
 function apply(t: Theme) {
+  chosen = t;
+  paint(forced ?? t);
+}
+
+function paint(t: Theme) {
   if (t.deck !== currentDeck) {
     currentDeck = t.deck;
     deckListeners.forEach((cb) => cb());

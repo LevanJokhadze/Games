@@ -14,7 +14,7 @@ import { MafiaTable } from "./components/MafiaTable";
 import { DisqualifiedScreen } from "./components/Disqualified";
 import { SoundpadContext, SoundpadNote, useSoundpad } from "./components/Soundpad";
 import { Lang, LangContext, makeT, useI18n } from "./i18n";
-import { useTheme } from "./theme";
+import { GEORGIAN_LOOK, forceTheme, useTheme } from "./theme";
 import { useVoice } from "./voice";
 import type { Profile } from "./types";
 
@@ -287,6 +287,14 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
       if (before) meta?.setAttribute("content", before);
     };
   }, [mafia]);
+
+  // Chip Joker rooms always use the Georgian deck, board and card back.
+  const chips = room?.config.game === "chips";
+  useEffect(() => {
+    if (!chips) return;
+    forceTheme(GEORGIAN_LOOK);
+    return () => forceTheme(null);
+  }, [chips]);
 
   useEffect(() => {
     if (!error) return;
