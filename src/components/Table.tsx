@@ -29,10 +29,10 @@ interface Props {
 }
 
 
-const POS = ["bottom", "left", "top", "right"] as const;
+export const POS = ["bottom", "left", "top", "right"] as const;
 const SUITS: Suit[] = ["S", "H", "D", "C"];
 
-function useNow(active: boolean) {
+export function useNow(active: boolean) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (!active) return;
@@ -415,7 +415,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
 
 const TRICK_HOLD_MS = 3000;
 
-function JokerCaption({ mode }: { mode: JokerMode }) {
+export function JokerCaption({ mode }: { mode: JokerMode }) {
   const { t } = useI18n();
   return (
     <span className="joker-caption">
@@ -511,7 +511,7 @@ function PlayerBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact,
   );
 }
 
-function Hand({ cards, hiddenExtra, playable, dim, selected, onTap }: { cards: Card[]; hiddenExtra: number; playable: Set<string>; dim: boolean; selected: string | null; onTap: (c: Card) => void }) {
+export function Hand({ cards, hiddenExtra, playable, dim, selected, onTap }: { cards: Card[]; hiddenExtra: number; playable: Set<string>; dim: boolean; selected: string | null; onTap: (c: Card) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(360);
   const [vh, setVh] = useState(typeof window !== "undefined" ? window.innerHeight : 700);
@@ -559,7 +559,7 @@ function Hand({ cards, hiddenExtra, playable, dim, selected, onTap }: { cards: C
   );
 }
 
-function JokerDialog({ leading, onChoose, onCancel }: { leading: boolean; onChoose: (m: JokerMode) => void; onCancel: () => void }) {
+export function JokerDialog({ leading, onChoose, onCancel }: { leading: boolean; onChoose: (m: JokerMode) => void; onCancel: () => void }) {
   const { t } = useI18n();
   return (
     <Modal title={leading ? t("jokerLead") : "★ JOKER"} onClose={onCancel}>

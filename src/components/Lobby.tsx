@@ -34,6 +34,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
   const poker = game === "poker";
   const bg = game === "backgammon";
   const mafia = game === "mafia";
+  const chips = game === "chips";
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
 
   const copy = async () => {
@@ -147,7 +148,38 @@ export function Lobby({ room, send, leave, voice }: Props) {
           {poker && <p className="hint left">{t("pokerHint")}</p>}
           {bg && <p className="hint left">{t("bgHint")}</p>}
           {mafia && <p className="hint left">{t("mafiaHint")}</p>}
+          {chips && <p className="hint left">{t("chipsHint")}</p>}
         </div>
+        {chips && (
+          <>
+            <label className="field">
+              <span>{t("cStake")}</span>
+              <select value={room.config.stake ?? 10} disabled={!room.isHost} onChange={(e) => send({ t: "config", config: { stake: Number(e.target.value) } })}>
+                {[10, 20, 50, 100].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+              <small className="hint left">{t("cStartChips", { n: ((room.config.stake ?? 10) * 1000).toLocaleString("en-US") })}</small>
+            </label>
+            <label className="field">
+              <span>{t("cCommission")}</span>
+              <select value={room.config.commission ?? 20} disabled={!room.isHost} onChange={(e) => send({ t: "config", config: { commission: Number(e.target.value) } })}>
+                {[20, 30, 50].map((n) => (
+                  <option key={n} value={n}>{n}%</option>
+                ))}
+              </select>
+              <small className="hint left">{t("cCommissionHint", { n: room.config.commission ?? 20 })}</small>
+            </label>
+            <label className="field">
+              <span>{t("cPulkas")}</span>
+              <select value={room.config.pulkas ?? 4} disabled={!room.isHost} onChange={(e) => send({ t: "config", config: { pulkas: Number(e.target.value) } })}>
+                {[4, 2, 1].map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         {bg && (
           <label className="field">
             <span>{t("bgMatchTo")}</span>
@@ -206,7 +238,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
             </label>
           </>
         )}
-        {!bura && !poker && !bg && !mafia && (<>
+        {!bura && !poker && !bg && !mafia && !chips && (<>
         <div className="field">
           <span>{t("pairs")}</span>
           <div className="segmented" role="radiogroup" aria-label={t("pairs")}>

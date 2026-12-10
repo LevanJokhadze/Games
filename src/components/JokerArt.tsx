@@ -2,7 +2,7 @@
 // J1 is the red joker, J2 the black joker, as in a traditional deck.
 
 export function JokerArt({ id, compact }: { id: string; compact?: boolean }) {
-  const red = id === "J1";
+  const red = id === "J1" || id === "J3";
   const main = red ? "#c8102e" : "#1d2430";
   const second = red ? "#1d2430" : "#c8102e";
   const gold = "#e0a800";

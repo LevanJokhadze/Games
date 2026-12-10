@@ -17,7 +17,7 @@ interface Props {
 
 export function CardView({ card, size = "md", disabled, selected, onClick, style, label }: Props) {
   const cls = ["card", `card-${size}`];
-  if (card.joker) cls.push("card-joker", card.id === "J1" ? "joker-red" : "joker-black");
+  if (card.joker) cls.push("card-joker", card.id === "J1" || card.id === "J3" ? "joker-red" : "joker-black");
   else cls.push(`suit-${card.suit}`);
   if (disabled) cls.push("card-disabled");
   if (selected) cls.push("card-selected");

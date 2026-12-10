@@ -8,6 +8,7 @@ import { Lobby } from "./components/Lobby";
 import { Table } from "./components/Table";
 import { BuraTable } from "./components/BuraTable";
 import { PokerTable } from "./components/PokerTable";
+import { ChipsTable } from "./components/ChipsTable";
 import { BackgammonTable } from "./components/BackgammonTable";
 import { MafiaTable } from "./components/MafiaTable";
 import { DisqualifiedScreen } from "./components/Disqualified";
@@ -312,6 +313,8 @@ function RoomScreen({ code, name, leave, autostart, openMatch, onAuthError }: { 
         <Lobby room={room} send={send} leave={leave} voice={voice} />
       ) : room.game?.kind === "backgammon" ? (
         <BackgammonTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} openMatch={openMatch} voice={voice} />
+      ) : room.game?.kind === "chips" ? (
+        <ChipsTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "mafia" ? (
         <MafiaTable room={room} send={send} leave={leave} clockOffset={clockOffset.current} voice={voice} />
       ) : room.game?.kind === "poker" ? (
