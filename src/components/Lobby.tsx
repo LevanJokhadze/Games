@@ -159,7 +159,14 @@ export function Lobby({ room, send, leave, voice }: Props) {
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
-              <small className="hint left">{t("cStartChips", { n: ((room.config.stake ?? 10) * 1000).toLocaleString("en-US") })}</small>
+            </label>
+            <label className="field">
+              <span>{t("cStart")}</span>
+              <select value={room.config.start ?? 1000} disabled={!room.isHost} onChange={(e) => send({ t: "config", config: { start: Number(e.target.value) } })}>
+                {[500, 1000, 2000, 5000, 10000].map((n) => (
+                  <option key={n} value={n}>{n.toLocaleString("en-US")}</option>
+                ))}
+              </select>
             </label>
             <label className="field">
               <span>{t("cCommission")}</span>
@@ -170,14 +177,7 @@ export function Lobby({ room, send, leave, voice }: Props) {
               </select>
               <small className="hint left">{t("cCommissionHint", { n: room.config.commission ?? 20 })}</small>
             </label>
-            <label className="field">
-              <span>{t("cPulkas")}</span>
-              <select value={room.config.pulkas ?? 4} disabled={!room.isHost} onChange={(e) => send({ t: "config", config: { pulkas: Number(e.target.value) } })}>
-                {[4, 2, 1].map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-            </label>
+            <p className="hint left">{t("cAgreed")}</p>
           </>
         )}
         {bg && (

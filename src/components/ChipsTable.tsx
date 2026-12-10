@@ -40,7 +40,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
     return POS[(seat - me + 4) % 4];
   };
   const act = (action: object) => send({ t: "chips", action });
-  const myTurn = room.you !== null && g.turn === room.you && (g.phase === "trump" || g.phase === "bidding" || g.phase === "playing");
+  const myTurn = room.you !== null && g.turn === room.you && (g.phase === "trump" || g.phase === "bidding" || g.phase === "playing" || g.phase === "allin");
   const inDeal = (seat: number) => g.players.includes(seat);
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -49,6 +49,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
   const [showChat, setShowChat] = useState(false);
   const [showDeals, setShowDeals] = useState(false);
   const [declareN, setDeclareN] = useState<number | null>(null);
+  const [callN, setCallN] = useState<number | null>(null);
 
   // Keep the finished trick on the table for 3 s (the server waits as long).
   const [held, setHeld] = useState<{ plays: Play[]; winner: number } | null>(null);
@@ -71,6 +72,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
     }
   }, [myTurn]);
   useEffect(() => setDeclareN(null), [g.declareRange?.min]);
+  useEffect(() => setCallN(null), [g.mustAnswer]);
 
   useChipsSounds(room, myTurn, lastKey);
 
@@ -119,12 +121,14 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
     const who = names[g.turn];
     if (g.phase === "trump") return myTurn ? t("chooseTrump") : t("waitTrump", { name: who });
     if (g.phase === "bidding") return myTurn ? t("yourBid") : t("waitBid", { name: who });
+    if (g.phase === "allin") return myTurn ? t("cAllinAsk", { name: names[g.allin?.seat ?? 0], n: g.allin?.n ?? 0, amount: fmt(g.allin?.amount ?? 0) }) : t("cWaitAnswer", { name: who });
     if (showing.winner !== null) return t("wonTrick", { name: names[showing.winner] });
     return myTurn ? (selected ? t("tapAgain") : t("yourTurn")) : t("waitPlay", { name: who });
   })();
 
   const opp = final ? g.players.find((p) => p !== room.you) ?? g.players[1] : -1;
   const declareAmount = room.you !== null && final ? Math.min(g.chips[room.you], g.chips[opp]) : 0;
+  const al = g.allin;
 
   return (
     <main className="table-screen chips-screen">
@@ -174,9 +178,9 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
         <div className="felt-voice">
           <VoiceControl voice={voice} compact />
         </div>
-        {g.declare && g.phase === "playing" && (
+        {al && al.call !== null && g.phase === "playing" && (
           <div className="premium-note chips-note declare" role="status">
-            {t("cDeclared", { name: names[g.declare.seat], n: g.declare.n, pot: fmt(g.pot) })}
+            {t("cDeclared", { name: names[al.seat], n: al.n, other: names[g.players.find((p) => p !== al.seat) ?? 0], m: al.call, pot: fmt(g.pot) })}
           </div>
         )}
         {[0, 1, 2, 3]
@@ -209,7 +213,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
           <div className="afk-panel" role="alert">
             <div className="afk-text">
               <strong>🤖 {t("afkTitle")}</strong>
-              <span>{t("afkBody", { s: kickLeft })}</span>
+              <span>{t("cAfkBody", { s: kickLeft })}</span>
             </div>
             <button className="btn btn-primary btn-big afk-back" onClick={() => send({ t: "back" })}>👋 {t("imBack")}</button>
           </div>
@@ -238,9 +242,9 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
             {Array.from({ length: g.handSize + 1 }, (_, n) => {
               const ok = g.legalBids.includes(n);
               return (
-                <button key={n} className={`btn bid-btn ${ok ? "" : "forbidden"}`} disabled={!ok} onClick={() => act({ t: "bid", bid: n })} aria-label={`${n}: ${fmt(n * g.config.stake * 10)}`}>
+                <button key={n} className={`btn bid-btn ${ok ? "" : "forbidden"}`} disabled={!ok} onClick={() => act({ t: "bid", bid: n })} aria-label={`${n}: ${fmt(n * g.config.stake)}`}>
                   <span>{bidText(n)}</span>
-                  <small className="bid-cost">{n === 0 ? "0" : fmt(n * g.config.stake * 10)}</small>
+                  <small className="bid-cost">{n === 0 ? "0" : fmt(n * g.config.stake)}</small>
                 </button>
               );
             })}
@@ -262,6 +266,24 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
                   {t("cDeclare", { n: declareN })} · {fmt(declareAmount)}
                 </button>
               )}
+            </div>
+          </div>
+        )}
+
+        {g.mustAnswer && (
+          <div className="declare-panel">
+            <div className="declare-nums">
+              {Array.from({ length: g.handSize + 1 }, (_, n) => n).map((n) => (
+                <button key={n} className={`btn bid-btn ${callN === n ? "on" : ""} ${n === g.forbiddenCall ? "forbidden" : ""}`} disabled={n === g.forbiddenCall} onClick={() => setCallN(n)} aria-pressed={callN === n}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="declare-nums answer-row">
+              <button className="btn btn-primary declare-go" disabled={callN === null} onClick={() => callN !== null && act({ t: "call", n: callN })}>
+                {t("cCall", { n: callN ?? "…" })} · {fmt(al?.amount ?? 0)}
+              </button>
+              <button className="btn declare-go" onClick={() => act({ t: "fold" })}>{t("cFold")}</button>
             </div>
           </div>
         )}
@@ -303,6 +325,7 @@ function ChipsBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, 
   const active = g.turn === seat && g.phase !== "gameOver" && g.phase !== "dealOver";
   const count = g.handCounts[seat];
   const final = g.stage === "final";
+  const al = g.allin;
   return (
     <div className={`badge badge-${pos} ${active ? "active" : ""} ${compact ? "compact" : ""} ${s && !s.connected ? "offline" : ""} ${speaking ? "speaking" : ""} ${warn ? "warn" : ""} ${s?.afkKickAt ? "afk" : ""}`}>
       {!compact && (
@@ -321,7 +344,7 @@ function ChipsBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, 
         </div>
         <div className="badge-stats">
           <span className={`bid-took ${bid !== null && g.took[seat] === bid ? "ok" : ""} ${bid !== null && g.took[seat] > bid ? "over" : ""}`}>
-            {final ? (g.declare?.seat === seat ? `${g.declare.n}+ / ${g.took[seat]}` : `🂠 ${g.took[seat]}`) : `${bidText(bid)} / ${g.took[seat]}`}
+            {final ? (al && (al.seat === seat || al.call !== null) ? `${al.seat === seat ? al.n : al.call} / ${g.took[seat]}` : `🂠 ${g.took[seat]}`) : `${bidText(bid)} / ${g.took[seat]}`}
           </span>
         </div>
         {s?.afkKickAt ? <div className="afk-tag">🤖 {t("botPlaying")}</div> : s && !s.connected && <div className="offline-tag">{t("offline")}</div>}
@@ -335,8 +358,9 @@ function ChipsBadge({ pos, room, seat, timer, timerMax = 30_000, warn, compact, 
 function DealLines({ room, r }: { room: RoomView; r: ChipsView["history"][number] }) {
   const { t } = useI18n();
   const name = (i: number) => room.seats[i]?.name ?? `#${i + 1}`;
-  // The final only lists the two finalists (anyone who took a trick or got chips).
-  const shown = [0, 1, 2, 3].filter((i) => !r.final || r.took[i] > 0 || r.paid[i] > 0 || (r.bankPaid?.[i] ?? 0) > 0 || r.declare?.seat === i);
+  // The final only lists the two finalists.
+  const finalists = (room.game as ChipsView).players;
+  const shown = [0, 1, 2, 3].filter((i) => !r.final || finalists.includes(i));
   return (
     <ul className="chips-deal-lines">
       {shown.map((i) => {
@@ -344,7 +368,7 @@ function DealLines({ room, r }: { room: RoomView; r: ChipsView["history"][number
         return (
           <li key={i}>
             <span className="cdl-name">{name(i)}</span>
-            <span className="cdl-bid">{r.final ? "" : `${bidText(r.bids[i])} / `}{r.took[i]}</span>
+            <span className="cdl-bid">{r.final ? (r.allin && r.allin.call !== null ? `${r.allin.seat === i ? r.allin.n : r.allin.call} / ` : "") : `${bidText(r.bids[i])} / `}{r.took[i]}</span>
             <span className={`cdl-money ${gain > 0 ? "pos" : r.commission[i] > 0 ? "neg" : ""}`}>
               {gain > 0 ? `+${fmt(gain)}` : r.commission[i] > 0 ? `${t("cKhishti")} −${fmt(r.commission[i])}` : "—"}
             </span>
@@ -368,6 +392,9 @@ function DealResultCard({ room, r }: { room: RoomView; r: ChipsView["history"][n
       <span className="muted small">{t("cPot")} {fmt(r.pot)} · {t("cToBank", { n: fmt(r.toBank) })}</span>
       <DealLines room={room} r={r} />
       {toFinal && <p className="chips-to-final">🏆 {t("cFinalists", { a: name(top[0]), b: name(top[1]) })}</p>}
+      {finalNotes(t, r, name).map((n) => (
+        <p key={n} className="chips-to-final">{n}</p>
+      ))}
     </div>
   );
 }
@@ -409,19 +436,10 @@ function ChipsGameOver({ room, send, leave, openDeals }: { room: RoomView; send:
   const order = g.ranking ?? [0, 1, 2, 3].sort((a, b) => g.chips[b] - g.chips[a]);
   const name = (i: number) => room.seats[i]?.name ?? "";
   const fin = g.history.at(-1);
-  const notes: string[] = [];
-  if (fin?.final) {
-    if (fin.declare) {
-      notes.push(fin.declare.won ? t("cDeclWon", { name: name(fin.declare.seat), n: fmt(fin.declare.amount * 2) }) : t("cDeclLost", { name: name(fin.declare.seat), n: fmt(fin.declare.amount * 2) }));
-    }
-    const bp = fin.bankPaid ?? [];
-    const winners = [0, 1, 2, 3].filter((i) => bp[i] > 0);
-    if (winners.length === 1) notes.push(t("cBankWon", { name: name(winners[0]), n: fmt(bp[winners[0]]) }));
-    else if (winners.length === 2) notes.push(t("cBankSplit", { n: fmt(bp[winners[0]]) }));
-  }
+  const notes = finalNotes(t, fin, name);
   return (
     <Modal title={t("gameOver")}>
-      <p className="winner-line">🏆 {t("cRichest", { name: name(order[0]) })}</p>
+      <p className="winner-line">🏆 {g.champion !== null ? t("cChampion", { name: name(g.champion) }) : t("cSplit")}</p>
       {notes.map((n) => (
         <p key={n} className="hint">{n}</p>
       ))}
@@ -467,4 +485,20 @@ function useChipsSounds(room: RoomView, myTurn: boolean, lastKey: string) {
     if (g.history.length > p.deals) setTimeout(() => playSound("deal"), 900);
     if (myTurn && !p.myTurn) setTimeout(() => playSound("turn"), 250);
   }, [g.history.length, g.trick.length, lastKey, bids, myTurn, over]);
+}
+
+/** What happened in a final deal: fold, all-in, bank, replay. */
+function finalNotes(t: ReturnType<typeof useI18n>["t"], r: ChipsView["history"][number] | undefined, name: (i: number) => string): string[] {
+  const notes: string[] = [];
+  if (!r?.final) return notes;
+  if (r.fold !== undefined) notes.push(t("cFolded", { name: name(r.fold) }));
+  if (r.allin && r.allin.call !== null) {
+    if (r.allin.winner !== null) notes.push(t("cAllinWon", { name: name(r.allin.winner), n: fmt(r.paid[r.allin.winner]) }));
+    else if (r.replay) notes.push(t("cWagerCarry"));
+  }
+  const bp = r.bankPaid ?? [];
+  const winners = [0, 1, 2, 3].filter((i) => bp[i] > 0);
+  if (winners.length === 1) notes.push(t("cBankWon", { name: name(winners[0]), n: fmt(bp[winners[0]]) }));
+  if (r.replay && (r.blinds ?? 0) > 0) notes.push(t("cReplay"));
+  return notes;
 }
