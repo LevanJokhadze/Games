@@ -106,7 +106,7 @@ export interface ChatLine {
   sys?: SysNotice;
 }
 
-export type GameKind = "joker" | "bura" | "poker" | "backgammon" | "mafia";
+export type GameKind = "joker" | "bura" | "poker" | "backgammon" | "mafia" | "chips";
 
 export interface GameConfig {
   /** Which card game the room plays (older rooms: Joker). */
@@ -121,6 +121,10 @@ export interface GameConfig {
   bb?: number;
   /** Backgammon: match length in points. */
   matchTo?: number;
+  /** Chip Joker: stake, khishti commission (%), number of pulkas. */
+  stake?: number;
+  commission?: number;
+  pulkas?: number;
 }
 
 export interface RoomView {
@@ -135,7 +139,7 @@ export interface RoomView {
   serverTime: number;
   chat: ChatLine[];
   seats: (SeatView | null)[];
-  game: GameView | BuraView | PokerView | BgView | MafiaView | null;
+  game: GameView | BuraView | PokerView | BgView | MafiaView | ChipsView | null;
   /** Poker: chips won or lost by players who left the table. */
   ledger?: { name: string; net: number }[];
   ratingChanges: (RatingChange | null)[] | null;
@@ -479,4 +483,50 @@ export interface MafiaView {
   log: MafiaEvent[];
   winner: "town" | "mafia" | null;
   durations: { foul: number };
+}
+
+// ---------- Chip Joker ----------
+
+export interface ChipsDealResult {
+  final: boolean;
+  dealer: number;
+  bids: (number | null)[];
+  took: number[];
+  pot: number;
+  paid: number[];
+  commission: number[];
+  toBank: number;
+  declare?: { seat: number; n: number; amount: number; won: boolean } | null;
+  bankPaid?: number[];
+}
+
+export interface ChipsView {
+  kind: "chips";
+  phase: "trump" | "bidding" | "playing" | "dealOver" | "gameOver";
+  stage: "main" | "final";
+  config: { stake: number; commission: number; pulkas: number };
+  players: number[];
+  pulka: number;
+  dealInPulka: number;
+  dealer: number;
+  handSize: number;
+  turn: number;
+  trump: Suit | null;
+  bids: (number | null)[];
+  took: number[];
+  trick: Play[];
+  lastTrick: { plays: Play[]; winner: number } | null;
+  chips: number[];
+  startChips: number;
+  pot: number;
+  bank: number;
+  declare: { seat: number; n: number; amount: number } | null;
+  history: ChipsDealResult[];
+  ranking: number[] | null;
+  handCounts: number[];
+  hand: Card[];
+  legalCards: string[];
+  legalBids: number[];
+  forbiddenBid: number | null;
+  declareRange: { min: number; max: number } | null;
 }

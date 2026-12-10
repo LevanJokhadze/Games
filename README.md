@@ -60,6 +60,11 @@ drawn with CSS and inline SVG (the jokers are an original jester drawing, `src/c
   `theme-night.m4a`, synthesized, no outside music) with its own 🎵 switch, softer while someone talks; the
   narrator's line for each phase in Georgian and English (`public/sounds/mafia/{ka,en}/*.m4a`, made with the
   open Piper voices ka_GE-natia and en_GB-alan). Replace any line by dropping in a file with the same name.
+- **Chip Joker** (`src/components/ChipsTable.tsx`, room game `chips`): Joker played for play chips, 4 players,
+  40 cards with 4 jokers. Bids go into a pot (bid x stake x 10), made bids take bid/10 of it, the rest freezes in
+  the bank; khishti pays a 20/30/50% pot commission. After the pulkas the two richest play a 20-card final for the
+  bank, with an all-in trick declaration. Pot and bank always on screen, deal results, a deals sheet, rules book in
+  Georgian and English (`chipsRules` in `src/i18n.ts`). Not rated.
 - **Score sheet for games played in person** (`#/sheet/new`, `src/components/Sheet.tsx`): pick the
   four players from registered accounts (search or "you've played with"), seating order, who deals
   first, game type, khishti and pairs. Each deal: tap what everyone said (dealer's forbidden number

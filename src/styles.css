@@ -3701,9 +3701,9 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Five games: one row when there is room, else two per row with the last one full width. */
+/* Six games: three per row when there is room, else two per row. */
 .segmented.four {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 560px) {
   .segmented.four {
@@ -5231,5 +5231,213 @@ select {
   }
   .table-screen.three .me-area {
     background: linear-gradient(to bottom, rgba(10, 9, 8, 0) 0, rgba(10, 9, 8, 0.55) 40%, rgba(10, 9, 8, 0.75));
+  }
+}
+
+/* ---------- Chip Joker ---------- */
+.table-screen.chips-screen {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+}
+.chips-strip .ss-item.out {
+  opacity: 0.45;
+}
+.chips-pots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.chips-pots.in-sheet {
+  margin-bottom: 10px;
+}
+.pot-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--panel-border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pot-pill strong {
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.pot-pill.bank strong {
+  color: #7fd3ff;
+}
+.chips-final-tag {
+  color: var(--accent);
+}
+.chips-note {
+  top: auto;
+  bottom: 8px;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.chips-note.declare {
+  background: #c8102e;
+  color: #fff;
+}
+.chips-bids .bid-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  min-width: 52px;
+}
+.bid-cost {
+  font-size: 0.62rem;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.chips-bids .bid-btn:disabled .bid-cost {
+  text-decoration: none;
+}
+.declare-panel {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  animation: pop-up 0.18s ease-out;
+}
+.declare-hint {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+}
+.declare-nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.declare-go {
+  min-height: 40px;
+}
+.declare-nums .bid-btn {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1rem;
+}
+.declare-nums .bid-btn.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.chips-result {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  background: rgba(12, 28, 22, 0.97);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  min-width: 230px;
+  max-width: 92vw;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: pop-up 0.2s ease-out;
+}
+.chips-to-final {
+  margin: 6px 0 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.chips-deal-lines {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.chips-deal-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+.cdl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cdl-bid {
+  color: var(--muted);
+}
+.cdl-money {
+  min-width: 64px;
+  text-align: right;
+  font-weight: 700;
+}
+.cdl-money.pos {
+  color: #6fdc8c;
+}
+.cdl-money.neg {
+  color: #ff7b7b;
+}
+.chips-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.chips-history li {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.ch-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chips-pots-top {
+  display: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .chips-pots-row,
+  .chips-note.finalists,
+  .declare-more {
+    display: none;
+  }
+  .chips-pots-top {
+    display: flex;
+    padding: 0;
+    gap: 4px;
+  }
+  .table-screen.chips-screen {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .declare-hint {
+    margin-bottom: 3px;
+  }
+  .declare-nums .bid-btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .chips-pots {
+    padding: 2px 6px;
+  }
+  .pot-pill {
+    font-size: 0.72rem;
+    padding: 1px 10px;
+  }
+  .chips-result {
+    padding: 6px 10px;
+  }
+  .chips-deal-lines li {
+    font-size: 0.75rem;
   }
 }
