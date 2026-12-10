@@ -218,7 +218,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
             <button className="btn btn-primary btn-big afk-back" onClick={() => send({ t: "back" })}>👋 {t("imBack")}</button>
           </div>
         ) : myTurn && warn && showTimer ? (
-          <div className="status-line my-turn warn" role="alert">⏰ {t("warnMe", { s: Math.ceil(timeLeft! / 1000) })}</div>
+          <div className="status-line my-turn warn" role="alert">⏰ {t("cWarnMe", { s: Math.ceil(timeLeft! / 1000) })}</div>
         ) : (
           <div className={`status-line ${myTurn ? "my-turn" : ""} ${warn && showTimer ? "warn" : ""}`}>
             {status}
