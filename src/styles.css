@@ -1240,6 +1240,35 @@ select {
   --suit-c: #138a3e;
 }
 
+/* Georgian deck: the whole face is one picture (src/deck/georgian.ts). */
+.card-georgian {
+  background: #f4ecdc;
+  border-color: rgba(42, 35, 32, 0.55);
+}
+.g-face,
+.g-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.g-glyph {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  padding: 0.06em;
+  border-radius: 0.25em;
+  background: #f4ecdc;
+  box-sizing: content-box;
+}
+.g-glyph svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 /* ---------- Avatars ---------- */
 .avatar {
   flex: none;
@@ -1728,10 +1757,11 @@ select {
 }
 .joker-preview {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .joker-preview .card-md {
-  --tw: 90px;
+  --tw: min(90px, 17vw);
 }
 
 /* ---------- Lobby additions ---------- */

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useI18n } from "../i18n";
 import type { Card, GameView, JokerMode, Play, RoomView, Suit } from "../types";
-import { CardBack, CardView, SUIT_SYMBOL, SuitBadge, isRed } from "./CardView";
+import { CardBack, CardView, SuitBadge, SuitGlyph, isRed } from "./CardView";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 import type { Voice } from "../voice";
@@ -360,7 +360,7 @@ export function Table({ room, send, leave, clockOffset, openMatch, voice }: Prop
           <div className="action-panel trump-panel">
             {SUITS.map((s) => (
               <button key={s} className={`btn suit-btn ${isRed(s) ? "red" : ""}`} onClick={() => send({ t: "trump", suit: s })} aria-label={s}>
-                {SUIT_SYMBOL[s]}
+                <SuitGlyph suit={s} />
               </button>
             ))}
             <button className="btn suit-btn notrump" onClick={() => send({ t: "trump", suit: null })}>{t("noTrump")}</button>
@@ -420,7 +420,7 @@ export function JokerCaption({ mode }: { mode: JokerMode }) {
   return (
     <span className="joker-caption">
       {mode.type === "high" ? t("highJ") : t("lowJ")}
-      {mode.suit && <span className={isRed(mode.suit) ? "red" : ""}> {SUIT_SYMBOL[mode.suit]}</span>}
+      {mode.suit && <span className={isRed(mode.suit) ? "red" : ""}> <SuitGlyph suit={mode.suit} /></span>}
     </span>
   );
 }
@@ -574,7 +574,7 @@ export function JokerDialog({ leading, onChoose, onCancel }: { leading: boolean;
               <div className="suit-row">
                 {SUITS.map((s) => (
                   <button key={s} className={`btn suit-btn ${isRed(s) ? "red" : ""}`} onClick={() => onChoose({ type, suit: s })} aria-label={`${type} ${s}`}>
-                    {SUIT_SYMBOL[s]}
+                    <SuitGlyph suit={s} />
                   </button>
                 ))}
               </div>
