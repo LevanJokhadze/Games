@@ -10,12 +10,14 @@ const BOARD_LABEL: Record<string, [string, string]> = {
   wine: ["Burgundy", "ბორდო"],
   night: ["Night", "ღამე"],
   wood: ["Wood", "ხე"],
+  georgian: ["Georgian carpet", "ქართული ხალიჩა"],
 };
 const BACK_LABEL: Record<string, [string, string]> = {
   red: ["Red", "წითელი"],
   navy: ["Navy", "ლურჯი"],
   emerald: ["Emerald", "ზურმუხტი"],
   gold: ["Black & gold", "შავი და ოქრო"],
+  georgian: ["Georgian", "ქართული"],
 };
 
 export function Settings({ theme, setTheme, onClose }: { theme: Theme; setTheme: (t: Partial<Theme>) => void; onClose: () => void }) {
@@ -51,13 +53,13 @@ export function Settings({ theme, setTheme, onClose }: { theme: Theme; setTheme:
         <h4>{t("deck")}</h4>
         <div className="swatches">
           {DECKS.map((d) => (
-            <button key={d} className={`swatch deck-swatch deck-${d} ${theme.deck === d ? "on" : ""}`} onClick={() => setTheme({ deck: d })} aria-pressed={theme.deck === d}>
+            <button key={d} className={`swatch deck-swatch deck-${d} ${theme.deck === d ? "on" : ""}`} onClick={() => setTheme(d === "georgian" ? { deck: d, board: "georgian", back: "georgian" } : { deck: d })} aria-pressed={theme.deck === d}>
               <span className="mini-cards">
                 {["14S", "14H", "14D", "14C"].map((id) => (
-                  <CardView key={id} card={{ id, suit: id.slice(-1) as "S", rank: 14, joker: false }} size="sm" />
+                  <CardView key={id} card={{ id, suit: id.slice(-1) as "S", rank: d === "georgian" ? 13 : 14, joker: false }} size="sm" deck={d} />
                 ))}
               </span>
-              <span>{d === "classic" ? t("deckClassic") : t("deckFour")}</span>
+              <span>{d === "classic" ? t("deckClassic") : d === "four" ? t("deckFour") : t("deckGeorgian")}</span>
             </button>
           ))}
         </div>
@@ -65,8 +67,9 @@ export function Settings({ theme, setTheme, onClose }: { theme: Theme; setTheme:
       <section className="setting">
         <h4>JOKER</h4>
         <div className="joker-preview">
-          <CardView card={{ id: "J1", suit: null, rank: 0, joker: true }} size="md" />
-          <CardView card={{ id: "J2", suit: null, rank: 0, joker: true }} size="md" />
+          {(theme.deck === "georgian" ? ["J1", "J2", "J3", "J4"] : ["J1", "J2"]).map((id) => (
+            <CardView key={id} card={{ id, suit: null, rank: 0, joker: true }} size="md" />
+          ))}
         </div>
       </section>
     </Modal>

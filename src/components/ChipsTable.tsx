@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import type { Card, ChipsView, JokerMode, Play, RoomView, Suit } from "../types";
 import type { Voice } from "../voice";
-import { CardBack, CardView, SUIT_SYMBOL, SuitBadge, isRed } from "./CardView";
+import { CardBack, CardView, SuitBadge, SuitGlyph, isRed } from "./CardView";
 import { Modal } from "./Modal";
 import { Rules } from "./Rules";
 import { Avatar } from "./Avatar";
@@ -226,7 +226,7 @@ export function ChipsTable({ room, send, leave, clockOffset, voice }: Props) {
           <div className="action-panel trump-panel">
             {SUITS.map((s) => (
               <button key={s} className={`btn suit-btn ${isRed(s) ? "red" : ""}`} onClick={() => act({ t: "trump", suit: s })} aria-label={s}>
-                {SUIT_SYMBOL[s]}
+                <SuitGlyph suit={s} />
               </button>
             ))}
             <button className="btn suit-btn notrump" onClick={() => act({ t: "trump", suit: null })}>{t("noTrump")}</button>

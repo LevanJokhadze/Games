@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-export const BOARDS = ["felt", "ocean", "wine", "night", "wood"] as const;
-export const BACKS = ["red", "navy", "emerald", "gold"] as const;
-export const DECKS = ["classic", "four"] as const;
+export const BOARDS = ["felt", "ocean", "wine", "night", "wood", "georgian"] as const;
+export const BACKS = ["red", "navy", "emerald", "gold", "georgian"] as const;
+export const DECKS = ["classic", "four", "georgian"] as const;
 
 export type Board = (typeof BOARDS)[number];
 export type Back = (typeof BACKS)[number];
@@ -30,13 +30,31 @@ function load(): Theme {
   }
 }
 
+// The current deck, readable by any card without passing the theme down.
+let currentDeck: Deck = load().deck;
+const deckListeners = new Set<() => void>();
+export function useDeck(): Deck {
+  return useSyncExternalStore(
+    (cb) => {
+      deckListeners.add(cb);
+      return () => deckListeners.delete(cb);
+    },
+    () => currentDeck,
+  );
+}
+export const getDeck = () => currentDeck;
+
 function apply(t: Theme) {
+  if (t.deck !== currentDeck) {
+    currentDeck = t.deck;
+    deckListeners.forEach((cb) => cb());
+  }
   const el = document.documentElement;
   el.dataset.board = t.board;
   el.dataset.back = t.back;
   el.dataset.deck = t.deck;
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors: Record<Board, string> = { felt: "#0f3d2e", ocean: "#0d2c4a", wine: "#3a0f1c", night: "#15171c", wood: "#3b2414" };
+  const colors: Record<Board, string> = { felt: "#0f3d2e", ocean: "#0d2c4a", wine: "#3a0f1c", night: "#15171c", wood: "#3b2414", georgian: "#2a0d12" };
   meta?.setAttribute("content", colors[t.board]);
 }
 

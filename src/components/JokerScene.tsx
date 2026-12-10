@@ -7,6 +7,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Card, Play, Suit } from "../types";
+import { georgianCardSvg } from "../deck/georgian";
+import { getDeck } from "../theme";
 import { buildArticulatedCharacter, buildGarageEnvironment, createCardBackTexture, createCardFaceTexture, createLegendaryBoardTexture } from "../joker3d/art";
 import { propSound } from "../joker3d/music";
 import { fetchLeaderboard } from "../api";
@@ -83,8 +85,30 @@ const DEALER: [number, number][] = [
 const SUIT_NAME: Record<Suit, string> = { S: "spades", H: "hearts", D: "diamonds", C: "clubs" };
 const LABEL: Record<number, string> = { 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "J", 12: "Q", 13: "K", 14: "A" };
 
+/** Georgian deck in 3D: the same SVG as the 2D cards, painted onto a canvas. */
+const georgianTextures = new Map<string, THREE.Texture>();
+function georgianTexture(c: Card): THREE.Texture {
+  const hit = georgianTextures.get(c.id);
+  if (hit) return hit;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 371;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const img = new Image();
+  img.onload = () => {
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    tex.needsUpdate = true;
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(georgianCardSvg(c));
+  georgianTextures.set(c.id, tex);
+  return tex;
+}
+
 /** The uploaded card painter speaks its own card format. */
 function faceTexture(c: Card): THREE.Texture {
+  if (getDeck() === "georgian") return georgianTexture(c);
   if (c.joker) return createCardFaceTexture({ id: `joker-${c.id}`, suit: c.id === "J1" ? "spades" : "clubs", rank: 6, label: "★", isJoker: true });
   return createCardFaceTexture({ id: c.id, suit: SUIT_NAME[c.suit!], rank: c.rank, label: LABEL[c.rank] ?? String(c.rank), isJoker: false });
 }
